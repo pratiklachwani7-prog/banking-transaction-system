@@ -10,7 +10,19 @@
 
 Commit/push evidence is maintained in `HANDOVER.md` and the dated verification report. These are backend capabilities; no frontend or production deployment is complete.
 
-## Extended session: next eight milestones
+## Current session: three backend features
+
+The latest request activates Features 4–6 only. Reuse the [existing design, sections 1–5](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) and [completed combined plan](docs/superpowers/plans/2026-12-05-history-lifecycle-reversals.md) for one required approval. All three are **proposed, not yet implemented; 0/3 complete**.
+
+| Feature | Current gate | Next functional work after joint approval |
+| --- | --- | --- |
+| 4: Transaction history/audit | Design + plan approval pending | Failing owned-history, cursor/filter, safe-detail and atomic audit tests |
+| 5: Account lifecycle | Same joint approval; depends on audit | State/permission/revision/race tests and atomic audited commands |
+| 6: Compensating reversals | Same joint approval; depends on history/lifecycle | Full reversal, duplicate-key/original races, immutable lineage and reconciliation tests |
+
+Latest baseline is again **43/43**, syntax **31 files**, full/production audits **0 vulnerabilities**. These verify the existing foundation and do not count as new features. Implementation continues through all three after joint approval. No frontend/Redis/queue/Docker/CI/cloud/ML work is active in this session.
+
+## Earlier eight-milestone roadmap — future scope
 
 The user has authorized the following scope while explicitly preserving the completed-specification and implementation-plan gates. A [consolidated eight-milestone specification](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) is ready for one approval review. No new milestone is implemented or counted complete yet.
 
@@ -25,7 +37,7 @@ The user has authorized the following scope while explicitly preserving the comp
 | 10 | Replica-set-aware Docker/Compose development environment | Proposed; local Docker currently unavailable |
 | 11 | GitHub Actions CI and controlled continuous delivery | Proposed; workflow execution/publication permissions unverified |
 
-Current checkpoint: **0/8 new milestones complete**. After specification approval, prepare and approve the derived implementation plans as required; then continuous implementation proceeds through all milestones and independent work despite optional infrastructure/PR limitations. See `HANDOVER.md` for the exact approval request and continuation point.
+Earlier checkpoint: **0/8 new milestones complete**. The latest request replaces the immediate execution scope with Features 4–6 above and their single joint approval. Milestones 7–11 remain future proposals; do not implement supporting infrastructure prematurely. See `HANDOVER.md` for the current continuation point.
 
 ## Deferred operational and long-term work
 

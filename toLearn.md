@@ -2,6 +2,8 @@
 
 ## Extended-session learning status — Milestones 4–11
 
+**Latest scope:** Features 4–6 (history/audit, lifecycle and compensating reversals) are active proposals; frontend/performance/Redis/container/CI topics remain future study. The [combined implementation plan](docs/superpowers/plans/2026-12-05-history-lifecycle-reversals.md) is ready for joint approval with the existing design. No new concept is marked implemented merely because its plan exists.
+
 The new [eight-milestone design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) introduces the topics below. Their implementation is **pending specification approval**. Reading or AI implementation never establishes personal mastery. Use these learning states independently: introduced; implemented in project (only after verified code exists); requires further study; requires practical revision; interview-ready only after personal verification.
 
 | Topic group | Current project/learning status | Initial mechanism to study |

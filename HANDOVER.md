@@ -1,6 +1,18 @@
 # Handover — 2026-12-05
 
+## Current request: Features 4–6 — one joint approval pending
+
+The latest user request supersedes the eight-milestone active scope: implement history/audit, lifecycle and compensating reversals only. Frontend, performance infrastructure, Redis, queues, Docker, CI, cloud and ML are deferred. Existing foundation approvals remain satisfied. The user explicitly asks to prepare the three designs/plans together and consolidate required review; the [existing specification, sections 1–5](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) has a scope amendment and [one completed implementation plan](docs/superpowers/plans/2026-12-05-history-lifecycle-reversals.md) is ready. Both remain **proposed, awaiting joint approval** under AGENTS §§3–4. This single current approval prompt replaces the previous eight-milestone prompt.
+
+Starting revision `b2a6f01b746400c04012c06b37e29c88dcc024d7` was clean and synchronized with `origin/feat/banking-milestones-4-11`; all foundation commits are retained. Fresh narrowed-session checks: **43/43 tests**, **49,690.1584 ms**, no failures/skips; concurrency regression **10 commits / 90 insufficient-funds / zero final source**; syntax **31 files**; full/production audits **0 vulnerabilities**. No production code/tests/dependencies or existing database records changed.
+
+Independent plan review clarified separate key identity/fingerprint, committed-replay precedence before stale state/duplicate reversal checks, actual-commit/lost-acknowledgement tests and audit-evidence reads inside reconciliation's bounded snapshot. These are now in the plan; no new feature is counted by this documentation. Current target: **0/3 complete**.
+
+**Exact next task:** receive one approval for the existing Features 4–6 design and combined plan; mark both approved and begin Feature 4's failing history/audit tests immediately, then continuously implement/test/review/document/commit/push Features 4, 5 and 6. No second design/plan approval is needed after the joint approval unless scope materially changes. The documentation checkpoint uses `docs(plan): prepare joint approval for three banking features`; consult `git log` and the final checkpoint report for its exact publication hash. No new PR, merge or deployment is part of this gated checkpoint.
+
 ## Extended session: Milestones 4–11 — specification approval pending
+
+**Historical, superseded checkpoint:** the active request and continuation are above; Milestones 7–11 are future work.
 
 The new extended-development request authorizes Milestones 4–11 but explicitly preserves mandatory completed-specification/plan approval. The completed [consolidated design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) covers all eight scopes, dependencies, API/data/security decisions, acceptance tests and runtime limitations. It is **proposed, not approved**. One consolidated asynchronous approval request has been presented; no response has been received at this checkpoint. No new production code, dependencies, functional tests, implementation plans, services or credentials have been changed.
 
@@ -10,7 +22,7 @@ Design checkpoint committed/pushed as `911d4c2471eca8675670a513226af149d7577ec9`
 
 Read-only readiness checks: Docker/Redis/k6 binaries are absent, Docker Desktop is not installed at standard locations, and WSL has no distribution. GitHub Actions run listing works (0 runs); Actions policy endpoints return 403. These limit later runtime evidence, not independent implementation after approval. No attempt was made to change OS virtualization, install services, alter token scopes or access an existing database.
 
-**Exact continuation:** obtain approval of the completed consolidated specification under `AGENTS.md` agreement 3. The pending question also allows the user to confirm advance approval for implementation plans derived within that specification; otherwise prepare plans after specification approval and present them for required plan review. Then start Milestone 4 with failing owned-history tests and proceed through all eight milestones without repeating satisfied approvals. All Milestones 4–11 remain proposed, **0/8 newly complete**. The foundation implementation/publication history below remains valid.
+**Earlier continuation, now superseded:** that request awaited specification approval and counted 0/8. The latest request instead uses one joint design/plan approval for Features 4–6 as recorded above. The foundation implementation/publication history below remains valid.
 
 ## Implemented and verified
 
