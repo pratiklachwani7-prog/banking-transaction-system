@@ -66,6 +66,7 @@ function continuation(rows, limit, context, upper) {
   return encode({v:1,context,upper,lastDate:new Date(last.createdAt).toISOString(),lastId:String(last._id)});
 }
 async function views(rows, accountId) {
+  if (rows.length === 0) return [];
   for (const row of rows) validateTransaction(row);
   const reversed = await Transaction.find({formatVersion:2,operation:'reversal',reversalOf:{$in:rows.map(row => row._id)}}).select('_id reversalOf').lean();
   const links = new Map(reversed.map(row => [String(row.reversalOf),String(row._id)]));

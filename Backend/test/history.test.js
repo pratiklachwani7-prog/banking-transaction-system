@@ -32,6 +32,20 @@ before(async () => {
   transfer = (await execute({actor:alice,input:{fromAccount:String(a._id),toAccount:String(b._id),amountPaise:10000,idempotencyKey:'history-transfer'}})).transaction;
 });
 after(stopDatabase);
+test('empty history avoids a reversal-link query after authorization and compatibility checks', async () => {
+  const original = Transaction.collection.find;
+  let redundant = 0;
+  Transaction.collection.find = function(filter, ...args) {
+    if (filter.operation === 'reversal' && filter.reversalOf?.$in?.length === 0) redundant++;
+    return original.call(this, filter, ...args);
+  };
+  try {
+    const result = await service.list({actor:alice,accountId:String(empty._id)});
+    assert.deepEqual(result.transactions, []);
+    assert.equal(redundant, 0, 'empty pages must not send a reversal lookup to MongoDB');
+    await assert.rejects(service.list({actor:bob,accountId:String(empty._id)}), {code:'ACCOUNT_NOT_FOUND'});
+  } finally { Transaction.collection.find = original; }
+});
 test('owned history, either-owner detail and journal references are authorized and safely projected', async () => {
   await http(probe).get(`/api/accounts/${a._id}/transactions`).expect(401);
   await get(`/api/accounts/${a._id}/transactions`, bob).expect(404);

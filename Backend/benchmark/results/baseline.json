@@ -1,0 +1,1433 @@
+{
+  "label": "baseline",
+  "reports": [
+    {
+      "recordedAt": "2026-12-05T18:20:50.103Z",
+      "options": {
+        "clients": 1,
+        "durationMs": 1500,
+        "requestCount": null,
+        "seedTransfers": 100,
+        "warmupRequests": 12
+      },
+      "environment": {
+        "node": "v26.13.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "cpuModel": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+        "logicalCpus": 12,
+        "totalMemoryBytes": 16992591872,
+        "databaseMode": "owned disposable single-node replica set",
+        "databaseVersion": "8.3.4",
+        "databaseConfiguration": {
+          "storageEngine": "wiredTiger",
+          "replicaMembers": 1,
+          "financialWriteConcern": "majority",
+          "financialReadConcern": "snapshot"
+        },
+        "pool": {
+          "maxPoolSize": 100,
+          "minPoolSize": 0
+        },
+        "software": {
+          "express": "5.3.0",
+          "mongoose": "9.13.2"
+        },
+        "gitRevision": "1978d14ca2f2eab82c41675d9e09ac12bb93467a",
+        "backendSourceSha256": "9982c2be00d560a7b3f73817e2735849a945ba57a3246a28fc4bdd08d0c5d199"
+      },
+      "dataset": {
+        "seedTransfers": 100,
+        "users": 2,
+        "accounts": 4,
+        "initialTransactions": 102
+      },
+      "measurements": {
+        "attempted": 174,
+        "httpSuccess": 174,
+        "committedAcknowledgements": 43,
+        "businessConflicts": 0,
+        "serverErrors": 0,
+        "transportErrors": 0,
+        "responseErrors": 0,
+        "otherClientErrors": 0,
+        "requestsPerSecond": 115.77991781355877,
+        "elapsedMs": 1502.8513000000003,
+        "outcomes": {
+          "200": 131,
+          "201": 43
+        },
+        "latencyMs": {
+          "mean": 8.592174712643686,
+          "p50": 5.599299999999857,
+          "p95": 23.79910000000018,
+          "p99": 30.89549999999963,
+          "min": 2,
+          "max": 33.38659999999982
+        }
+      },
+      "byRoute": {
+        "balance": {
+          "attempted": 44,
+          "httpSuccess": 44,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 29.277680366647047,
+          "elapsedMs": 1502.8513000000003,
+          "outcomes": {
+            "200": 44
+          },
+          "latencyMs": {
+            "mean": 2.9254227272726894,
+            "p50": 2.4908000000004904,
+            "p95": 4.3078999999997905,
+            "p99": 12.16780000000017,
+            "min": 2,
+            "max": 12.16780000000017
+          },
+          "averageResponseBytes": 81
+        },
+        "historyOutgoing": {
+          "attempted": 44,
+          "httpSuccess": 44,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 29.277680366647047,
+          "elapsedMs": 1502.8513000000003,
+          "outcomes": {
+            "200": 44
+          },
+          "latencyMs": {
+            "mean": 6.533438636363661,
+            "p50": 6.012800000000425,
+            "p95": 8.704099999999926,
+            "p99": 14.458000000000538,
+            "min": 5.04740000000038,
+            "max": 14.458000000000538
+          },
+          "averageResponseBytes": 8523
+        },
+        "historyEmpty": {
+          "attempted": 43,
+          "httpSuccess": 43,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 28.61227854013234,
+          "elapsedMs": 1502.8513000000003,
+          "outcomes": {
+            "200": 43
+          },
+          "latencyMs": {
+            "mean": 4.9354744186046995,
+            "p50": 4.261999999999716,
+            "p95": 7.876400000000103,
+            "p99": 8.937600000000202,
+            "min": 3.560699999999997,
+            "max": 8.937600000000202
+          },
+          "averageResponseBytes": 37
+        },
+        "transfer": {
+          "attempted": 43,
+          "httpSuccess": 43,
+          "committedAcknowledgements": 43,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 28.61227854013234,
+          "elapsedMs": 1502.8513000000003,
+          "outcomes": {
+            "201": 43
+          },
+          "latencyMs": {
+            "mean": 20.154025581395345,
+            "p50": 18.493900000000394,
+            "p95": 30.454600000000028,
+            "p99": 33.38659999999982,
+            "min": 14.32760000000053,
+            "max": 33.38659999999982
+          },
+          "averageResponseBytes": 474.3720930232558
+        }
+      },
+      "resources": {
+        "backendCpuUserUs": 719000,
+        "backendCpuSystemUs": 125000,
+        "backendCpuOneCoreEquivalentPercent": 56.139335169258096,
+        "backendRssPeakBytes": 118386688,
+        "includesMongoCpu": false
+      },
+      "financial": {
+        "healthy": true,
+        "issueCodes": [],
+        "negativeOrdinaryAccounts": 0,
+        "committedTransfers": 43,
+        "acknowledgementsMatchCommittedEffects": true,
+        "committedTransfersPerSecond": 28.61227854013234,
+        "counts": {
+          "accounts": 4,
+          "transactions": 148,
+          "ledgerEntries": 296
+        }
+      },
+      "queryPlans": {
+        "historyOutgoing": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        },
+        "adminChronological": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        }
+      },
+      "queryProfiles": {
+        "emptyHistory": {
+          "transactionFindCalls": 2,
+          "emptyReversalLookups": 1,
+          "status": 200,
+          "responseBytes": 37
+        }
+      },
+      "frontendBuild": {
+        "available": true,
+        "browserLoadingMeasured": false,
+        "files": [
+          {
+            "name": "index-CQdqD9KS.css",
+            "bytes": 23054,
+            "gzipBytes": 5962
+          },
+          {
+            "name": "index-CSDh7tTe.js",
+            "bytes": 306815,
+            "gzipBytes": 93385
+          }
+        ]
+      },
+      "limitations": [
+        "Closed-loop single-machine workload; not production capacity.",
+        "Backend process CPU/RSS excludes MongoDB and the separate load generator.",
+        "Percentiles use nearest rank, including failed-request latency.",
+        "Resource interval includes IPC/final financial drain but excludes reconciliation.",
+        "Reconciliation uses the supported bounded 50000-row ceiling; every run is capped at 20000 measured requests.",
+        "Frontend file/gzip sizes are build sizes, not browser loading metrics."
+      ]
+    },
+    {
+      "recordedAt": "2026-12-05T18:20:55.541Z",
+      "options": {
+        "clients": 1,
+        "durationMs": 1500,
+        "requestCount": null,
+        "seedTransfers": 100,
+        "warmupRequests": 12
+      },
+      "environment": {
+        "node": "v26.13.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "cpuModel": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+        "logicalCpus": 12,
+        "totalMemoryBytes": 16992591872,
+        "databaseMode": "owned disposable single-node replica set",
+        "databaseVersion": "8.3.4",
+        "databaseConfiguration": {
+          "storageEngine": "wiredTiger",
+          "replicaMembers": 1,
+          "financialWriteConcern": "majority",
+          "financialReadConcern": "snapshot"
+        },
+        "pool": {
+          "maxPoolSize": 100,
+          "minPoolSize": 0
+        },
+        "software": {
+          "express": "5.3.0",
+          "mongoose": "9.13.2"
+        },
+        "gitRevision": "1978d14ca2f2eab82c41675d9e09ac12bb93467a",
+        "backendSourceSha256": "9982c2be00d560a7b3f73817e2735849a945ba57a3246a28fc4bdd08d0c5d199"
+      },
+      "dataset": {
+        "seedTransfers": 100,
+        "users": 2,
+        "accounts": 4,
+        "initialTransactions": 102
+      },
+      "measurements": {
+        "attempted": 159,
+        "httpSuccess": 159,
+        "committedAcknowledgements": 39,
+        "businessConflicts": 0,
+        "serverErrors": 0,
+        "transportErrors": 0,
+        "responseErrors": 0,
+        "otherClientErrors": 0,
+        "requestsPerSecond": 105.96283530156529,
+        "elapsedMs": 1500.5260999999991,
+        "outcomes": {
+          "200": 120,
+          "201": 39
+        },
+        "latencyMs": {
+          "mean": 9.396423270440152,
+          "p50": 6.660499999999956,
+          "p95": 27.360099999999875,
+          "p99": 31.487699999999677,
+          "min": 2.163299999998344,
+          "max": 34.11330000000089
+        }
+      },
+      "byRoute": {
+        "balance": {
+          "attempted": 40,
+          "httpSuccess": 40,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 26.657317056997556,
+          "elapsedMs": 1500.5260999999991,
+          "outcomes": {
+            "200": 40
+          },
+          "latencyMs": {
+            "mean": 3.2214274999997996,
+            "p50": 2.9012000000002445,
+            "p95": 5.066799999998693,
+            "p99": 5.936200000000099,
+            "min": 2.163299999998344,
+            "max": 5.936200000000099
+          },
+          "averageResponseBytes": 81
+        },
+        "historyOutgoing": {
+          "attempted": 40,
+          "httpSuccess": 40,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 26.657317056997556,
+          "elapsedMs": 1500.5260999999991,
+          "outcomes": {
+            "200": 40
+          },
+          "latencyMs": {
+            "mean": 7.477984999999944,
+            "p50": 7.116700000000492,
+            "p95": 10.09059999999954,
+            "p99": 13.156999999999243,
+            "min": 5.249200000000201,
+            "max": 13.156999999999243
+          },
+          "averageResponseBytes": 8523
+        },
+        "historyEmpty": {
+          "attempted": 40,
+          "httpSuccess": 40,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 26.657317056997556,
+          "elapsedMs": 1500.5260999999991,
+          "outcomes": {
+            "200": 40
+          },
+          "latencyMs": {
+            "mean": 5.740767500000038,
+            "p50": 5.477399999999761,
+            "p95": 8.195399999998699,
+            "p99": 9.405099999999948,
+            "min": 3.549199999999473,
+            "max": 9.405099999999948
+          },
+          "averageResponseBytes": 37
+        },
+        "transfer": {
+          "attempted": 39,
+          "httpSuccess": 39,
+          "committedAcknowledgements": 39,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 25.990884130572617,
+          "elapsedMs": 1500.5260999999991,
+          "outcomes": {
+            "201": 39
+          },
+          "latencyMs": {
+            "mean": 21.446771794871612,
+            "p50": 18.598300000001473,
+            "p95": 31.487699999999677,
+            "p99": 34.11330000000089,
+            "min": 13.445299999999406,
+            "max": 34.11330000000089
+          },
+          "averageResponseBytes": 474.3076923076923
+        }
+      },
+      "resources": {
+        "backendCpuUserUs": 781000,
+        "backendCpuSystemUs": 235000,
+        "backendCpuOneCoreEquivalentPercent": 67.6941023445546,
+        "backendRssPeakBytes": 119840768,
+        "includesMongoCpu": false
+      },
+      "financial": {
+        "healthy": true,
+        "issueCodes": [],
+        "negativeOrdinaryAccounts": 0,
+        "committedTransfers": 39,
+        "acknowledgementsMatchCommittedEffects": true,
+        "committedTransfersPerSecond": 25.990884130572617,
+        "counts": {
+          "accounts": 4,
+          "transactions": 144,
+          "ledgerEntries": 288
+        }
+      },
+      "queryPlans": {
+        "historyOutgoing": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        },
+        "adminChronological": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        }
+      },
+      "queryProfiles": {
+        "emptyHistory": {
+          "transactionFindCalls": 2,
+          "emptyReversalLookups": 1,
+          "status": 200,
+          "responseBytes": 37
+        }
+      },
+      "frontendBuild": {
+        "available": true,
+        "browserLoadingMeasured": false,
+        "files": [
+          {
+            "name": "index-CQdqD9KS.css",
+            "bytes": 23054,
+            "gzipBytes": 5962
+          },
+          {
+            "name": "index-CSDh7tTe.js",
+            "bytes": 306815,
+            "gzipBytes": 93385
+          }
+        ]
+      },
+      "limitations": [
+        "Closed-loop single-machine workload; not production capacity.",
+        "Backend process CPU/RSS excludes MongoDB and the separate load generator.",
+        "Percentiles use nearest rank, including failed-request latency.",
+        "Resource interval includes IPC/final financial drain but excludes reconciliation.",
+        "Reconciliation uses the supported bounded 50000-row ceiling; every run is capped at 20000 measured requests.",
+        "Frontend file/gzip sizes are build sizes, not browser loading metrics."
+      ]
+    },
+    {
+      "recordedAt": "2026-12-05T18:21:01.390Z",
+      "options": {
+        "clients": 10,
+        "durationMs": 1500,
+        "requestCount": null,
+        "seedTransfers": 100,
+        "warmupRequests": 12
+      },
+      "environment": {
+        "node": "v26.13.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "cpuModel": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+        "logicalCpus": 12,
+        "totalMemoryBytes": 16992591872,
+        "databaseMode": "owned disposable single-node replica set",
+        "databaseVersion": "8.3.4",
+        "databaseConfiguration": {
+          "storageEngine": "wiredTiger",
+          "replicaMembers": 1,
+          "financialWriteConcern": "majority",
+          "financialReadConcern": "snapshot"
+        },
+        "pool": {
+          "maxPoolSize": 100,
+          "minPoolSize": 0
+        },
+        "software": {
+          "express": "5.3.0",
+          "mongoose": "9.13.2"
+        },
+        "gitRevision": "1978d14ca2f2eab82c41675d9e09ac12bb93467a",
+        "backendSourceSha256": "9982c2be00d560a7b3f73817e2735849a945ba57a3246a28fc4bdd08d0c5d199"
+      },
+      "dataset": {
+        "seedTransfers": 100,
+        "users": 2,
+        "accounts": 4,
+        "initialTransactions": 102
+      },
+      "measurements": {
+        "attempted": 190,
+        "httpSuccess": 190,
+        "committedAcknowledgements": 47,
+        "businessConflicts": 0,
+        "serverErrors": 0,
+        "transportErrors": 0,
+        "responseErrors": 0,
+        "otherClientErrors": 0,
+        "requestsPerSecond": 91.51633463015187,
+        "elapsedMs": 2076.1321000000007,
+        "outcomes": {
+          "200": 143,
+          "201": 47
+        },
+        "latencyMs": {
+          "mean": 88.7046684210526,
+          "p50": 16.98570000000109,
+          "p95": 512.7942999999996,
+          "p99": 1314.4181999999983,
+          "min": 2.9398999999975786,
+          "max": 1654.4831999999988
+        }
+      },
+      "byRoute": {
+        "balance": {
+          "attempted": 48,
+          "httpSuccess": 48,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 23.119916117091,
+          "elapsedMs": 2076.1321000000007,
+          "outcomes": {
+            "200": 48
+          },
+          "latencyMs": {
+            "mean": 9.64165625000002,
+            "p50": 8.226300000002084,
+            "p95": 18.613099999998667,
+            "p99": 26.05409999999938,
+            "min": 2.9398999999975786,
+            "max": 26.05409999999938
+          },
+          "averageResponseBytes": 81.5
+        },
+        "historyOutgoing": {
+          "attempted": 48,
+          "httpSuccess": 48,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 23.119916117091,
+          "elapsedMs": 2076.1321000000007,
+          "outcomes": {
+            "200": 48
+          },
+          "latencyMs": {
+            "mean": 20.22348958333339,
+            "p50": 16.891199999998207,
+            "p95": 36.26230000000032,
+            "p99": 48.03520000000026,
+            "min": 8.627500000002328,
+            "max": 48.03520000000026
+          },
+          "averageResponseBytes": 8523
+        },
+        "historyEmpty": {
+          "attempted": 47,
+          "httpSuccess": 47,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 22.63825119798494,
+          "elapsedMs": 2076.1321000000007,
+          "outcomes": {
+            "200": 47
+          },
+          "latencyMs": {
+            "mean": 17.846019148936282,
+            "p50": 15.401400000002468,
+            "p95": 44.694799999999304,
+            "p99": 49.76480000000083,
+            "min": 3.7567000000017288,
+            "max": 49.76480000000083
+          },
+          "averageResponseBytes": 37
+        },
+        "transfer": {
+          "attempted": 47,
+          "httpSuccess": 47,
+          "committedAcknowledgements": 47,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 22.63825119798494,
+          "elapsedMs": 2076.1321000000007,
+          "outcomes": {
+            "201": 47
+          },
+          "latencyMs": {
+            "mean": 310.2467468085104,
+            "p50": 182.54430000000139,
+            "p95": 1280.989999999998,
+            "p99": 1654.4831999999988,
+            "min": 24.069400000000314,
+            "max": 1654.4831999999988
+          },
+          "averageResponseBytes": 474.4255319148936
+        }
+      },
+      "resources": {
+        "backendCpuUserUs": 1547000,
+        "backendCpuSystemUs": 313000,
+        "backendCpuOneCoreEquivalentPercent": 89.56991560346934,
+        "backendRssPeakBytes": 123011072,
+        "includesMongoCpu": false
+      },
+      "financial": {
+        "healthy": true,
+        "issueCodes": [],
+        "negativeOrdinaryAccounts": 0,
+        "committedTransfers": 47,
+        "acknowledgementsMatchCommittedEffects": true,
+        "committedTransfersPerSecond": 22.63825119798494,
+        "counts": {
+          "accounts": 4,
+          "transactions": 152,
+          "ledgerEntries": 304
+        }
+      },
+      "queryPlans": {
+        "historyOutgoing": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        },
+        "adminChronological": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        }
+      },
+      "queryProfiles": {
+        "emptyHistory": {
+          "transactionFindCalls": 2,
+          "emptyReversalLookups": 1,
+          "status": 200,
+          "responseBytes": 37
+        }
+      },
+      "frontendBuild": {
+        "available": true,
+        "browserLoadingMeasured": false,
+        "files": [
+          {
+            "name": "index-CQdqD9KS.css",
+            "bytes": 23054,
+            "gzipBytes": 5962
+          },
+          {
+            "name": "index-CSDh7tTe.js",
+            "bytes": 306815,
+            "gzipBytes": 93385
+          }
+        ]
+      },
+      "limitations": [
+        "Closed-loop single-machine workload; not production capacity.",
+        "Backend process CPU/RSS excludes MongoDB and the separate load generator.",
+        "Percentiles use nearest rank, including failed-request latency.",
+        "Resource interval includes IPC/final financial drain but excludes reconciliation.",
+        "Reconciliation uses the supported bounded 50000-row ceiling; every run is capped at 20000 measured requests.",
+        "Frontend file/gzip sizes are build sizes, not browser loading metrics."
+      ]
+    },
+    {
+      "recordedAt": "2026-12-05T18:21:07.044Z",
+      "options": {
+        "clients": 10,
+        "durationMs": 1500,
+        "requestCount": null,
+        "seedTransfers": 100,
+        "warmupRequests": 12
+      },
+      "environment": {
+        "node": "v26.13.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "cpuModel": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+        "logicalCpus": 12,
+        "totalMemoryBytes": 16992591872,
+        "databaseMode": "owned disposable single-node replica set",
+        "databaseVersion": "8.3.4",
+        "databaseConfiguration": {
+          "storageEngine": "wiredTiger",
+          "replicaMembers": 1,
+          "financialWriteConcern": "majority",
+          "financialReadConcern": "snapshot"
+        },
+        "pool": {
+          "maxPoolSize": 100,
+          "minPoolSize": 0
+        },
+        "software": {
+          "express": "5.3.0",
+          "mongoose": "9.13.2"
+        },
+        "gitRevision": "1978d14ca2f2eab82c41675d9e09ac12bb93467a",
+        "backendSourceSha256": "9982c2be00d560a7b3f73817e2735849a945ba57a3246a28fc4bdd08d0c5d199"
+      },
+      "dataset": {
+        "seedTransfers": 100,
+        "users": 2,
+        "accounts": 4,
+        "initialTransactions": 102
+      },
+      "measurements": {
+        "attempted": 210,
+        "httpSuccess": 210,
+        "committedAcknowledgements": 52,
+        "businessConflicts": 0,
+        "serverErrors": 0,
+        "transportErrors": 0,
+        "responseErrors": 0,
+        "otherClientErrors": 0,
+        "requestsPerSecond": 122.75945005169345,
+        "elapsedMs": 1710.6625999999997,
+        "outcomes": {
+          "200": 158,
+          "201": 52
+        },
+        "latencyMs": {
+          "mean": 75.84431333333335,
+          "p50": 15.625599999999395,
+          "p95": 377.89559999999983,
+          "p99": 810.759399999999,
+          "min": 2.393000000000029,
+          "max": 1529.1381000000001
+        }
+      },
+      "byRoute": {
+        "balance": {
+          "attempted": 53,
+          "httpSuccess": 53,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 30.982146917808347,
+          "elapsedMs": 1710.6625999999997,
+          "outcomes": {
+            "200": 53
+          },
+          "latencyMs": {
+            "mean": 8.444575471698114,
+            "p50": 6.992799999999988,
+            "p95": 17.257000000001426,
+            "p99": 20.770400000001246,
+            "min": 2.393000000000029,
+            "max": 20.770400000001246
+          },
+          "averageResponseBytes": 81.26415094339623
+        },
+        "historyEmpty": {
+          "attempted": 52,
+          "httpSuccess": 52,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 30.397578108038378,
+          "elapsedMs": 1710.6625999999997,
+          "outcomes": {
+            "200": 52
+          },
+          "latencyMs": {
+            "mean": 14.308946153846032,
+            "p50": 10.314599999997881,
+            "p95": 32.62739999999758,
+            "p99": 44.31579999999667,
+            "min": 3.6049000000020897,
+            "max": 44.31579999999667
+          },
+          "averageResponseBytes": 37
+        },
+        "historyOutgoing": {
+          "attempted": 53,
+          "httpSuccess": 53,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 30.982146917808347,
+          "elapsedMs": 1710.6625999999997,
+          "outcomes": {
+            "200": 53
+          },
+          "latencyMs": {
+            "mean": 19.13968490566048,
+            "p50": 16.35809999999765,
+            "p95": 40.28740000000107,
+            "p99": 50.02889999999752,
+            "min": 7.739600000000792,
+            "max": 50.02889999999752
+          },
+          "averageResponseBytes": 8523
+        },
+        "transfer": {
+          "attempted": 52,
+          "httpSuccess": 52,
+          "committedAcknowledgements": 52,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 30.397578108038378,
+          "elapsedMs": 1710.6625999999997,
+          "outcomes": {
+            "201": 52
+          },
+          "latencyMs": {
+            "mean": 263.8706692307693,
+            "p50": 175.92659999999887,
+            "p95": 810.759399999999,
+            "p99": 1529.1381000000001,
+            "min": 19.343000000000757,
+            "max": 1529.1381000000001
+          },
+          "averageResponseBytes": 474.4807692307692
+        }
+      },
+      "resources": {
+        "backendCpuUserUs": 1734000,
+        "backendCpuSystemUs": 218000,
+        "backendCpuOneCoreEquivalentPercent": 114.08189642450854,
+        "backendRssPeakBytes": 150487040,
+        "includesMongoCpu": false
+      },
+      "financial": {
+        "healthy": true,
+        "issueCodes": [],
+        "negativeOrdinaryAccounts": 0,
+        "committedTransfers": 52,
+        "acknowledgementsMatchCommittedEffects": true,
+        "committedTransfersPerSecond": 30.397578108038378,
+        "counts": {
+          "accounts": 4,
+          "transactions": 157,
+          "ledgerEntries": 314
+        }
+      },
+      "queryPlans": {
+        "historyOutgoing": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        },
+        "adminChronological": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        }
+      },
+      "queryProfiles": {
+        "emptyHistory": {
+          "transactionFindCalls": 2,
+          "emptyReversalLookups": 1,
+          "status": 200,
+          "responseBytes": 37
+        }
+      },
+      "frontendBuild": {
+        "available": true,
+        "browserLoadingMeasured": false,
+        "files": [
+          {
+            "name": "index-CQdqD9KS.css",
+            "bytes": 23054,
+            "gzipBytes": 5962
+          },
+          {
+            "name": "index-CSDh7tTe.js",
+            "bytes": 306815,
+            "gzipBytes": 93385
+          }
+        ]
+      },
+      "limitations": [
+        "Closed-loop single-machine workload; not production capacity.",
+        "Backend process CPU/RSS excludes MongoDB and the separate load generator.",
+        "Percentiles use nearest rank, including failed-request latency.",
+        "Resource interval includes IPC/final financial drain but excludes reconciliation.",
+        "Reconciliation uses the supported bounded 50000-row ceiling; every run is capped at 20000 measured requests.",
+        "Frontend file/gzip sizes are build sizes, not browser loading metrics."
+      ]
+    },
+    {
+      "recordedAt": "2026-12-05T18:21:13.430Z",
+      "options": {
+        "clients": 25,
+        "durationMs": 1500,
+        "requestCount": null,
+        "seedTransfers": 100,
+        "warmupRequests": 12
+      },
+      "environment": {
+        "node": "v26.13.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "cpuModel": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+        "logicalCpus": 12,
+        "totalMemoryBytes": 16992591872,
+        "databaseMode": "owned disposable single-node replica set",
+        "databaseVersion": "8.3.4",
+        "databaseConfiguration": {
+          "storageEngine": "wiredTiger",
+          "replicaMembers": 1,
+          "financialWriteConcern": "majority",
+          "financialReadConcern": "snapshot"
+        },
+        "pool": {
+          "maxPoolSize": 100,
+          "minPoolSize": 0
+        },
+        "software": {
+          "express": "5.3.0",
+          "mongoose": "9.13.2"
+        },
+        "gitRevision": "1978d14ca2f2eab82c41675d9e09ac12bb93467a",
+        "backendSourceSha256": "9982c2be00d560a7b3f73817e2735849a945ba57a3246a28fc4bdd08d0c5d199"
+      },
+      "dataset": {
+        "seedTransfers": 100,
+        "users": 2,
+        "accounts": 4,
+        "initialTransactions": 102
+      },
+      "measurements": {
+        "attempted": 160,
+        "httpSuccess": 160,
+        "committedAcknowledgements": 40,
+        "businessConflicts": 0,
+        "serverErrors": 0,
+        "transportErrors": 0,
+        "responseErrors": 0,
+        "otherClientErrors": 0,
+        "requestsPerSecond": 60.398073890324085,
+        "elapsedMs": 2649.0911000000015,
+        "outcomes": {
+          "200": 120,
+          "201": 40
+        },
+        "latencyMs": {
+          "mean": 302.05002624999986,
+          "p50": 68.06940000000031,
+          "p95": 1619.2050999999992,
+          "p99": 2430.3634999999995,
+          "min": 9.54910000000018,
+          "max": 2479.2667
+        }
+      },
+      "byRoute": {
+        "balance": {
+          "attempted": 40,
+          "httpSuccess": 40,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 15.099518472581021,
+          "elapsedMs": 2649.0911000000015,
+          "outcomes": {
+            "200": 40
+          },
+          "latencyMs": {
+            "mean": 38.10678750000007,
+            "p50": 37.22980000000098,
+            "p95": 77.21830000000045,
+            "p99": 95.09230000000025,
+            "min": 9.54910000000018,
+            "max": 95.09230000000025
+          },
+          "averageResponseBytes": 81.05
+        },
+        "historyEmpty": {
+          "attempted": 40,
+          "httpSuccess": 40,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 15.099518472581021,
+          "elapsedMs": 2649.0911000000015,
+          "outcomes": {
+            "200": 40
+          },
+          "latencyMs": {
+            "mean": 65.29043999999995,
+            "p50": 65.74249999999665,
+            "p95": 110.0750999999982,
+            "p99": 112.72569999999905,
+            "min": 21.89060000000245,
+            "max": 112.72569999999905
+          },
+          "averageResponseBytes": 37
+        },
+        "historyOutgoing": {
+          "attempted": 40,
+          "httpSuccess": 40,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 15.099518472581021,
+          "elapsedMs": 2649.0911000000015,
+          "outcomes": {
+            "200": 40
+          },
+          "latencyMs": {
+            "mean": 69.68329000000003,
+            "p50": 67.32079999999769,
+            "p95": 116.03459999999905,
+            "p99": 156.6349999999984,
+            "min": 21.934000000001106,
+            "max": 156.6349999999984
+          },
+          "averageResponseBytes": 8523
+        },
+        "transfer": {
+          "attempted": 40,
+          "httpSuccess": 40,
+          "committedAcknowledgements": 40,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 15.099518472581021,
+          "elapsedMs": 2649.0911000000015,
+          "outcomes": {
+            "201": 40
+          },
+          "latencyMs": {
+            "mean": 1035.1195874999994,
+            "p50": 923.4511999999995,
+            "p95": 2246.310300000001,
+            "p99": 2479.2667,
+            "min": 139.63260000000082,
+            "max": 2479.2667
+          },
+          "averageResponseBytes": 474.325
+        }
+      },
+      "resources": {
+        "backendCpuUserUs": 1688000,
+        "backendCpuSystemUs": 500000,
+        "backendCpuOneCoreEquivalentPercent": 82.58157865406596,
+        "backendRssPeakBytes": 159862784,
+        "includesMongoCpu": false
+      },
+      "financial": {
+        "healthy": true,
+        "issueCodes": [],
+        "negativeOrdinaryAccounts": 0,
+        "committedTransfers": 40,
+        "acknowledgementsMatchCommittedEffects": true,
+        "committedTransfersPerSecond": 15.099518472581021,
+        "counts": {
+          "accounts": 4,
+          "transactions": 145,
+          "ledgerEntries": 290
+        }
+      },
+      "queryPlans": {
+        "historyOutgoing": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        },
+        "adminChronological": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        }
+      },
+      "queryProfiles": {
+        "emptyHistory": {
+          "transactionFindCalls": 2,
+          "emptyReversalLookups": 1,
+          "status": 200,
+          "responseBytes": 37
+        }
+      },
+      "frontendBuild": {
+        "available": true,
+        "browserLoadingMeasured": false,
+        "files": [
+          {
+            "name": "index-CQdqD9KS.css",
+            "bytes": 23054,
+            "gzipBytes": 5962
+          },
+          {
+            "name": "index-CSDh7tTe.js",
+            "bytes": 306815,
+            "gzipBytes": 93385
+          }
+        ]
+      },
+      "limitations": [
+        "Closed-loop single-machine workload; not production capacity.",
+        "Backend process CPU/RSS excludes MongoDB and the separate load generator.",
+        "Percentiles use nearest rank, including failed-request latency.",
+        "Resource interval includes IPC/final financial drain but excludes reconciliation.",
+        "Reconciliation uses the supported bounded 50000-row ceiling; every run is capped at 20000 measured requests.",
+        "Frontend file/gzip sizes are build sizes, not browser loading metrics."
+      ]
+    },
+    {
+      "recordedAt": "2026-12-05T18:21:20.476Z",
+      "options": {
+        "clients": 25,
+        "durationMs": 1500,
+        "requestCount": null,
+        "seedTransfers": 100,
+        "warmupRequests": 12
+      },
+      "environment": {
+        "node": "v26.13.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "cpuModel": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+        "logicalCpus": 12,
+        "totalMemoryBytes": 16992591872,
+        "databaseMode": "owned disposable single-node replica set",
+        "databaseVersion": "8.3.4",
+        "databaseConfiguration": {
+          "storageEngine": "wiredTiger",
+          "replicaMembers": 1,
+          "financialWriteConcern": "majority",
+          "financialReadConcern": "snapshot"
+        },
+        "pool": {
+          "maxPoolSize": 100,
+          "minPoolSize": 0
+        },
+        "software": {
+          "express": "5.3.0",
+          "mongoose": "9.13.2"
+        },
+        "gitRevision": "1978d14ca2f2eab82c41675d9e09ac12bb93467a",
+        "backendSourceSha256": "9982c2be00d560a7b3f73817e2735849a945ba57a3246a28fc4bdd08d0c5d199"
+      },
+      "dataset": {
+        "seedTransfers": 100,
+        "users": 2,
+        "accounts": 4,
+        "initialTransactions": 102
+      },
+      "measurements": {
+        "attempted": 175,
+        "httpSuccess": 175,
+        "committedAcknowledgements": 43,
+        "businessConflicts": 0,
+        "serverErrors": 0,
+        "transportErrors": 0,
+        "responseErrors": 0,
+        "otherClientErrors": 0,
+        "requestsPerSecond": 57.86482690464473,
+        "elapsedMs": 3024.289700000001,
+        "outcomes": {
+          "200": 132,
+          "201": 43
+        },
+        "latencyMs": {
+          "mean": 267.57338171428563,
+          "p50": 60.7983000000022,
+          "p95": 1696.3220999999976,
+          "p99": 2399.0362999999998,
+          "min": 4.410700000000361,
+          "max": 2919.8643999999986
+        }
+      },
+      "byRoute": {
+        "balance": {
+          "attempted": 44,
+          "httpSuccess": 44,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 14.548870764596389,
+          "elapsedMs": 3024.289700000001,
+          "outcomes": {
+            "200": 44
+          },
+          "latencyMs": {
+            "mean": 30.737168181817733,
+            "p50": 32.867099999995844,
+            "p95": 58.86319999999978,
+            "p99": 64.14429999999993,
+            "min": 4.410700000000361,
+            "max": 64.14429999999993
+          },
+          "averageResponseBytes": 81.22727272727273
+        },
+        "historyOutgoing": {
+          "attempted": 44,
+          "httpSuccess": 44,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 14.548870764596389,
+          "elapsedMs": 3024.289700000001,
+          "outcomes": {
+            "200": 44
+          },
+          "latencyMs": {
+            "mean": 57.41798863636392,
+            "p50": 59.80129999999917,
+            "p95": 96.39030000000639,
+            "p99": 103.89289999999892,
+            "min": 16.46730000000389,
+            "max": 103.89289999999892
+          },
+          "averageResponseBytes": 8523
+        },
+        "historyEmpty": {
+          "attempted": 44,
+          "httpSuccess": 44,
+          "committedAcknowledgements": 0,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 14.548870764596389,
+          "elapsedMs": 3024.289700000001,
+          "outcomes": {
+            "200": 44
+          },
+          "latencyMs": {
+            "mean": 55.965034090909036,
+            "p50": 56.152799999996205,
+            "p95": 107.55130000000645,
+            "p99": 112.56749999999738,
+            "min": 9.109600000003411,
+            "max": 112.56749999999738
+          },
+          "averageResponseBytes": 37
+        },
+        "transfer": {
+          "attempted": 43,
+          "httpSuccess": 43,
+          "committedAcknowledgements": 43,
+          "businessConflicts": 0,
+          "serverErrors": 0,
+          "transportErrors": 0,
+          "responseErrors": 0,
+          "otherClientErrors": 0,
+          "requestsPerSecond": 14.218214610855561,
+          "elapsedMs": 3024.289700000001,
+          "outcomes": {
+            "201": 43
+          },
+          "latencyMs": {
+            "mean": 941.4896139534883,
+            "p50": 718.4124999999985,
+            "p95": 2090.236499999999,
+            "p99": 2919.8643999999986,
+            "min": 115.87280000000464,
+            "max": 2919.8643999999986
+          },
+          "averageResponseBytes": 474.3720930232558
+        }
+      },
+      "resources": {
+        "backendCpuUserUs": 2047000,
+        "backendCpuSystemUs": 328000,
+        "backendCpuOneCoreEquivalentPercent": 78.51541012863336,
+        "backendRssPeakBytes": 161361920,
+        "includesMongoCpu": false
+      },
+      "financial": {
+        "healthy": true,
+        "issueCodes": [],
+        "negativeOrdinaryAccounts": 0,
+        "committedTransfers": 43,
+        "acknowledgementsMatchCommittedEffects": true,
+        "committedTransfersPerSecond": 14.218214610855561,
+        "counts": {
+          "accounts": 4,
+          "transactions": 148,
+          "ledgerEntries": 296
+        }
+      },
+      "queryPlans": {
+        "historyOutgoing": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        },
+        "adminChronological": {
+          "returned": 25,
+          "keysExamined": 25,
+          "documentsExamined": 25,
+          "stages": [
+            "LIMIT",
+            "FETCH",
+            "IXSCAN"
+          ]
+        }
+      },
+      "queryProfiles": {
+        "emptyHistory": {
+          "transactionFindCalls": 2,
+          "emptyReversalLookups": 1,
+          "status": 200,
+          "responseBytes": 37
+        }
+      },
+      "frontendBuild": {
+        "available": true,
+        "browserLoadingMeasured": false,
+        "files": [
+          {
+            "name": "index-CQdqD9KS.css",
+            "bytes": 23054,
+            "gzipBytes": 5962
+          },
+          {
+            "name": "index-CSDh7tTe.js",
+            "bytes": 306815,
+            "gzipBytes": 93385
+          }
+        ]
+      },
+      "limitations": [
+        "Closed-loop single-machine workload; not production capacity.",
+        "Backend process CPU/RSS excludes MongoDB and the separate load generator.",
+        "Percentiles use nearest rank, including failed-request latency.",
+        "Resource interval includes IPC/final financial drain but excludes reconciliation.",
+        "Reconciliation uses the supported bounded 50000-row ceiling; every run is capped at 20000 measured requests.",
+        "Frontend file/gzip sizes are build sizes, not browser loading metrics."
+      ]
+    }
+  ]
+}
