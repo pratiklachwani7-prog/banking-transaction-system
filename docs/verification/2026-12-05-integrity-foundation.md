@@ -77,4 +77,12 @@ Resume-worthy verified capabilities: owner-authorized API, atomic paired ledger,
 
 ## Git publication
 
-Starting revision `83da722` was synchronized with `origin/main`. Feature branch: `feat/integrity-foundation`; remote: `https://github.com/pratiklachwani7-prog/banking-transaction-system.git`. Branch-protection inspection returned HTTP 403 due to token scope; no bypass was attempted. The three coupled backend contracts are released together as one verified functional milestone so intermediate commits do not expose a mismatched financial schema/API. Commit and remote-ref evidence will be recorded after the actual push; publication is not yet claimed at this document's first commit.
+Starting revision `83da722` was synchronized with `origin/main`. Feature branch: `feat/integrity-foundation`; remote: `https://github.com/pratiklachwani7-prog/banking-transaction-system.git`. Branch-protection inspection returned HTTP 403 due to token scope; no bypass was attempted. The three coupled backend contracts were released together as one verified functional milestone so intermediate commits do not expose a mismatched financial schema/API.
+
+- Functional commit: **`0469c11972f083ff7f4501d6c898a0d95a8c7664`**, `feat(bank): complete secure auth, atomic ledger and reconciliation`.
+- `rtk git push -u origin feat/integrity-foundation` exited 0 and created the remote branch.
+- `git ls-remote origin refs/heads/feat/integrity-foundation` returned exactly `0469c11972f083ff7f4501d6c898a0d95a8c7664`; the local working tree was clean after that push.
+- This publication-record follow-up uses `docs(project): record verified feature publication`; its exact revision is available from `git log` and the final development report.
+- Optional draft PR creation failed: GitHub GraphQL `createPullRequest` returned `Resource not accessible by personal access token`. No PR was created. Push succeeded; this permission failure does not leave any of the three requested feature pushes incomplete. [Compare the branch](https://github.com/pratiklachwani7-prog/banking-transaction-system/compare/main...feat/integrity-foundation) for manual review or PR creation with broader permissions.
+
+All three requested functional features are complete in the verified backend scope. No partial implementation is counted. Frontend/migration/deployment and real failover remain explicitly deferred or unverified; optional PR creation is permission-blocked.
