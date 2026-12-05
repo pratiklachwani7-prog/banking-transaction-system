@@ -15,6 +15,8 @@ All monetary examples are fictional INR values. New financial records use `forma
 
 Account status is `ACTIVE`, `FROZEN` or `CLOSED`; the present API creates active ordinary accounts and does not expose arbitrary status mutation. Account kind is `ordinary` or `system`. Ordinary creation ignores caller-supplied balance, owner, kind and version values and starts at zero.
 
+Lifecycle now exposes only [allowlisted audited transitions](lifecycle.md), not arbitrary status updates. Optional nickname and nonnegative integer revision support settings/stale-write protection. Missing revision on existing version-2 data means initial0 without read-time rewriting; null/malformed values are rejected. Account creation/audit and lifecycle command/audit each use atomic sessions. Command eventKey identifies only actor/operation/key; fingerprint separately covers account/action/revision/reason/settings, preventing conflicting key reuse. Audit result snapshots preserve sanitized before/after command state for system review.
+
 Amounts are positive integer paise, at most 1,000,000,000,000 per operation. Balances are safe integers. Ordinary balances must be nonnegative. The configured system issuance account may be negative within safe integer bounds solely through controlled fictional funding.
 
 ## Invariants and write boundary

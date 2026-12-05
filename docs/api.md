@@ -75,3 +75,19 @@ History/statements are implemented in the approved continuation; see [history co
 | GET `/admin/audit-events` | Persisted system role | Bounded append-only event timeline; private reasons admin-only |
 
 Filters: `direction`, `operation`, immutable `status=COMPLETED`, `start` inclusive / `end` exclusive UTC ISO timestamps, exact `transactionId`, `limit` (1–100, default25) and `cursor`. Reversal information is derived once that feature is integrated; originals remain COMPLETED. Unknown/query-object fields and malformed bounds return400. Foreign resources return404. Cursor corruption/context reuse returns400 `INVALID_CURSOR`; statement cap returns503 `HISTORY_LIMIT_EXCEEDED`; broken/legacy evidence returns409 `INCOMPATIBLE_DATA`. Protected history responses use `Cache-Control: no-store`. No cursor promises a persistent cross-request snapshot.
+
+## Account lifecycle
+
+See [lifecycle rules and examples](lifecycle.md). Existing create/list/balance routes remain supported; creation now commits a zero ordinary account and its audit event atomically.
+
+| Method/path | Access/input |
+| --- | --- |
+| GET `/accounts/:accountId` | Owned safe details including revision |
+| PATCH `/accounts/:accountId/settings` | Owner: nickname, expectedRevision, idempotencyKey |
+| POST `/accounts/:accountId/close` | Owner: expectedRevision, idempotencyKey; active/zero balance |
+| GET `/admin/accounts/:accountId` | Persisted system role |
+| POST `/admin/accounts/:accountId/state` | System: status, reason (3–500 trimmed characters), expectedRevision, idempotencyKey |
+
+Commands return200 with `{account:{accountId,status,revision,nickname?},eventId,replayed}`. Account state is ACTIVE/FROZEN/CLOSED. Only a system operator freezes/unfreezes; CLOSED is terminal. No SUSPENDED state is implemented because it adds no distinct rule. Settings allow a 1–80-character nickname with no controls; no financial/role/owner overrides. A truly absent revision on older version-2 data is initial0; malformed revisions fail closed.
+
+Identical committed commands replay before current state/revision checks, even after later valid changes. Reusing the same actor/operation/key with changed account/payload returns409 `IDEMPOTENCY_CONFLICT`; stale revisions409 `STALE_REVISION`; invalid transitions409 `INVALID_TRANSITION`; nonzero closure409 `NONZERO_BALANCE`; revision exhaustion409 `REVISION_LIMIT`; system-account commands403 `PROTECTED_SYSTEM_ACCOUNT`. Invalid inputs400 and inaccessible ordinary accounts404. Audit command and conditional account update commit together; lifecycle/transfer writes serialize through the shared account document.

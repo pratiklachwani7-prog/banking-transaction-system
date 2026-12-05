@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const accounts = require('../models/account.model');
+const lifecycle = require('../services/account-lifecycle.service');
 async function createAccountController(req, res) {
-  const account = await accounts.create({ user: req.user._id, formatVersion: 2, balancePaise: 0, currency: 'INR', kind: 'ordinary' });
+  const account = await lifecycle.createAccount({ actor: req.user });
   return res.status(201).json({ account });
 }
 async function getUserAccountsController(req, res) {
@@ -17,4 +18,17 @@ async function getAccountBalanceController(req, res) {
   }
   return res.status(200).json({ accountId: account._id, balancePaise: account.balancePaise, currency: account.currency });
 }
-module.exports = { createAccountController, getUserAccountsController, getAccountBalanceController };
+async function getAccountDetailsController(req, res) {
+  return res.status(200).set('Cache-Control', 'no-store').json({ account: await lifecycle.details({ actor: req.user, accountId: req.params.accountId }) });
+}
+function command(operation) {
+  return async (req, res) => {
+    const outcome = await lifecycle.execute({ actor: req.user, accountId: req.params.accountId, operation, input: req.body });
+    return res.status(200).set('Cache-Control', 'no-store').json(outcome);
+  };
+}
+async function getAdminAccountController(req, res) {
+  return res.status(200).set('Cache-Control', 'no-store').json({ account: await lifecycle.details({ actor: req.user, accountId: req.params.accountId, system: true }) });
+}
+module.exports = { createAccountController, getUserAccountsController, getAccountBalanceController, getAccountDetailsController,
+  updateSettingsController: command('settings'), closeAccountController: command('close'), setAccountStateController: command('state'), getAdminAccountController };

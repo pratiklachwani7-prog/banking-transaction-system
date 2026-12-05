@@ -11,18 +11,20 @@ All Features4–6 design and plan approvals are explicitly satisfied. Continue a
 | Feature | Current status |
 | --- | --- |
 | 4: Owned history/audit | Implemented/reviewed; actual staged-tree complete suite57/57 passed; publication in progress |
-| 5: Secure lifecycle | Implemented working files; 16/17 tests green, HTTP integration next; not yet complete |
-| 6: Compensating reversals | Acceptance tests red for missing behavior; production extension next |
+| 5: Secure lifecycle | Implemented/reviewed/integrated; targeted17/17 and actual staged-tree complete suite74/74 pass; publication next |
+| 6: Compensating reversals | Core in progress; reversal reconciliation14/14 targeted pass; full service verification next |
 
-New published-feature counter at this checkpoint: **0/3**. See HANDOVER for the exact continuation. Never count the prior foundation or planning/documents as new features.
+Feature4 is complete/pushed as0e65690 with matching remote ref; published new-feature counter is **1/3** until Feature5 push is verified. The latest request extends the target through Milestone10; it does not revoke Features4–6 approval. Never count the prior foundation or planning/documents as new features.
 
-## Proposed next milestones after backend completion
+## Milestones7–10: current extended target, completed-document approval pending
 
 1. Integrated React/TypeScript customer and administrative frontend using actual API contracts and isolated browser E2E.
 2. Bounded isolated performance measurement, query evidence and justified before/after optimization.
 3. Justified Redis abuse limits plus durable outbox/one background queue for nonfinancial notifications.
 
-Containerized replica-set-aware development and professional CI/controlled delivery follow stable services and require actual build/run evidence. These remain future proposals, not implemented technology claims.
+4. Replica-set-aware Docker/Compose local development, requiring actual build/startup/network/persistence/regression evidence. Local Docker runtime was unavailable at discovery; configuration alone cannot count as verified.
+
+Existing specification sections6–9 and one completed combined plan are ready for consolidated approval under AGENTS §§3–4; a prompt is pending while backend implementation continues. All7–10 remain proposed, not implemented. Milestone11/CI, deployment and later phases are explicitly outside this session.
 
 ## Later phases and safeguards
 

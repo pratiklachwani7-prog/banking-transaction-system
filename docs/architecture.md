@@ -19,7 +19,20 @@ flowchart LR
   Recon --> DB
 ```
 
-History/audit are implemented; lifecycle/reversals are approved and in progress until the verification report marks their own acceptance/push evidence. The data/flow diagrams expand alongside those milestones.
+History/audit are verified/pushed; lifecycle is implemented with acceptance evidence and staged publication in progress. Reversals remain in progress until their own verification report. Frontend/infrastructure are newly authorized through Milestone10 but require their remaining completed design/plan gates and runtime evidence; no CI/deployment is included.
+
+## Lifecycle state and command concurrency
+
+```mermaid
+stateDiagram-v2
+  [*] --> ACTIVE: create ordinary zero account
+  ACTIVE --> FROZEN: persisted system role + reason
+  FROZEN --> ACTIVE: persisted system role + reason
+  ACTIVE --> CLOSED: owner/system + balance zero
+  CLOSED --> [*]
+```
+
+`account-lifecycle.service.js` owns allowlisted state/settings commands. The unique audit command identity covers actor/operation/key, with payload fingerprint separate. After authorization, a committed identical command replays before current state/revision checks. A new command conditionally matches state and expected revision (absent means initial0), increments revision and commits the audit/result in the same snapshot transaction. Financial writes touch those same account documents, forcing conflicts/retry rather than bypassing a committed freeze or closure. System accounts are protected and CLOSED is terminal. [Lifecycle contract](lifecycle.md) records exact inputs, errors and real-session race/rollback/lost-acknowledgement tests.
 
 ## Financial and read models
 
