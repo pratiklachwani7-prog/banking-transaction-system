@@ -4,7 +4,8 @@ const express = require("express") ;
 const cookieParser = require("cookie-parser") ;
 const app = express() ;
 
-app.use(express.json()) ;
+app.disable('x-powered-by');
+app.use(express.json({ limit: '16kb' })) ;
 app.use(cookieParser()) ;
  
 /**
@@ -21,6 +22,20 @@ const transactionRouter = require("./routes/transaction.routes");
 app.use("/api/auth",authRouter)  ;
 app.use("/api/accounts",accountRouter) ;
 app.use("/api/transactions",transactionRouter) ;
+app.use('/api/reconciliation', require('./routes/reconciliation.routes'));
+
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    const knownCodes = new Set(['INVALID_REQUEST', 'INCOMPATIBLE_DATA', 'IDEMPOTENCY_CONFLICT', 'UNAUTHORIZED', 'FORBIDDEN',
+        'SYSTEM_ACCOUNT_NOT_CONFIGURED', 'ACCOUNT_NOT_FOUND', 'ACCOUNT_UNAVAILABLE', 'FORBIDDEN_ACCOUNT_KIND',
+        'BALANCE_LIMIT', 'INSUFFICIENT_FUNDS', 'RETRY_SAME_KEY', 'FINANCIAL_INDEXES_NOT_READY']);
+    if (knownCodes.has(error.code) && [400, 401, 403, 404, 409, 503].includes(error.status)) {
+        return res.status(error.status).json({ code: error.code, message: error.code });
+    }
+    const status = error.type === 'entity.too.large' ? 413 :
+        (error.type === 'entity.parse.failed' || error.name === 'ValidationError' || error.name === 'CastError') ? 400 : 500;
+    return res.status(status).json({ message: status === 500 ? 'Internal server error' : 'Invalid request' });
+});
 
 
 module.exports = app

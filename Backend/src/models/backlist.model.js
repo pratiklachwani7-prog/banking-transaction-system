@@ -4,7 +4,7 @@ const tokenBlackListSchema = new mongoose.Schema({
     token : {
         type : String , 
         required : [true , "Token is required to blacklist"],
-        unique : [true , "Token is already blacklisted"] ,
+        unique : true ,
     } ,
 } , {
     timestamps : true 

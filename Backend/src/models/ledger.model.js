@@ -1,48 +1,15 @@
-const mongoose = require("mongoose") ;
-
-const ledgerSchema = new mongoose.Schema( {
-    
-    account : {
-        type : mongoose.Schema.Types.ObjectId ,
-        ref : "account",
-        required:[true,"Ledger must be associated with an account"] ,
-        index:true ,
-        immutable:true ,
-    } ,
-    amount : {
-        type : Number ,
-        ref:"transaction",
-        required:[true,"Amount is required for creating a ledge entry"] ,
-        index:true ,
-        immutable : true ,
-    } ,
-    type:{
-        type:String ,
-        enum : {
-            values : ["CREDIT","DEBIT"],
-            message:"Type can be either CREDIT or DEBIT",
-        },
-        required : [true,"Ledger type is required"] ,
-        immutable : true ,
-    }
-
-
-
-} )
-
-function preventLedgerModification()
-{
-    throw new Error("Ledger entries are immutable and cannot be modified or deleted") ;
-}
-
-ledgerSchema.pre("findOneAndUpdate",preventLedgerModification);
-ledgerSchema.pre("updateOne",preventLedgerModification);
-ledgerSchema.pre("deleteOne",preventLedgerModification);
-ledgerSchema.pre("remove",preventLedgerModification);
-ledgerSchema.pre("deleteMany",preventLedgerModification);
-ledgerSchema.pre("updateMany",preventLedgerModification);
-ledgerSchema.pre("findOneAndDelete",preventLedgerModification);
-ledgerSchema.pre("findOneAndReplace",preventLedgerModification);
-
-const ledgerModel = mongoose.model("ledger",ledgerSchema) 
-module.exports = ledgerModel ;
+const mongoose = require('mongoose');
+const schema = new mongoose.Schema({
+  formatVersion: { type: Number, enum: [2], required: true, immutable: true },
+  account: { type: mongoose.Schema.Types.ObjectId, ref: 'account', required: true, immutable: true, index: true },
+  transaction: { type: mongoose.Schema.Types.ObjectId, ref: 'transaction', required: true, immutable: true },
+  amountPaise: { type: Number, required: true, min: 1, validate: Number.isSafeInteger, immutable: true },
+  currency: { type: String, enum: ['INR'], required: true, immutable: true },
+  type: { type: String, enum: ['DEBIT', 'CREDIT'], required: true, immutable: true },
+}, { timestamps: { createdAt: true, updatedAt: false }, strict: 'throw' });
+schema.index({ transaction: 1, type: 1 }, { unique: true, partialFilterExpression: { formatVersion: 2 } });
+function immutable() { throw new Error('Ledger entries are immutable'); }
+for (const op of ['updateOne', 'updateMany', 'replaceOne', 'deleteOne', 'deleteMany', 'findOneAndUpdate', 'findOneAndDelete', 'findOneAndReplace', 'bulkWrite']) schema.pre(op, immutable);
+schema.pre('deleteOne', { document: true, query: false }, immutable);
+schema.pre('save', function () { if (!this.isNew) immutable(); });
+module.exports = mongoose.model('ledger', schema);

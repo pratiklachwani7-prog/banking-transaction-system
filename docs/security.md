@@ -1,0 +1,23 @@
+# Security boundaries
+
+This is a fictional banking simulation. Functional verification does not establish production readiness.
+
+## Authentication and account authorization
+
+Public registration accepts only email, name and password; it cannot grant `systemUser`. Email is normalized and uniquely indexed. Passwords are hashed with bcrypt, never returned, and registration requires at least 12 characters with a 72 UTF-8 byte maximum to avoid bcrypt truncation. Existing password hashes are preserved. Public account creation assigns the authenticated owner and zero balance; incoming ownership, role and balance fields are ignored.
+
+Sessions use HS256 JWTs with a three-day expiry and a random identifier. Middleware pins the algorithm, requires valid issued-at and expiry claims with a maximum three-day lifetime, rejects future-issued tokens, checks revocation, and fetches the current user on every authenticated request. Deleted users cannot retain access. Explicit bearer authorization takes precedence over cookies, including malformed bearer headers. The persisted `systemUser` role controls issuance and administrative reconciliation; public routes cannot change it.
+
+Session cookies use `HttpOnly`, `SameSite=Strict`, a bounded lifetime and `Secure` in production. Cookie-authenticated state changes reject a mismatching `Origin` or cross-site Fetch Metadata. Configure `APP_ORIGIN` to the exact public origin when using a reverse proxy; forwarded host/protocol headers are not trusted automatically. Same-site applications must not place untrusted content on sibling hosts. Tokens are also returned for API clients: store them securely and do not log them. Logout clears the cookie and idempotently blacklists a valid token; absent/expired/invalid sessions can safely log out. Blacklist TTL cleanup uses the maximum session lifetime.
+
+Account lists and balances are owner-scoped. Inaccessible account IDs return 404. Malformed IDs return 400. Legacy financial data returns 409 without conversion. Balances are integer `balancePaise` values with explicit INR currency. Request JSON is capped at 16 KiB and unexpected errors return sanitized responses. Registration duplicate-email errors return 422, and login failures share one message.
+
+Authentication and issuance no longer send email. Notifications and reliable delivery require a separately designed outbox. No email service is initialized while loading the application or tests.
+
+## Operational limitations
+
+`node server.js` validates a JWT secret of at least 32 bytes, a MongoDB URI and the HTTP port before connecting or exposing HTTP. Use a cryptographically random secret, not a repeated or memorable string. Startup awaits the database connection and all model/index initialization; any failure prevents listening and returns a sanitized failure with exit code 1. Initialization creates required indexes but does not automatically remove obsolete indexes or migrate records. Financial operations separately reject incompatible financial indexes. Configuration tests inject connection/index/listen functions and never read `.env` or connect to an existing database. Direct database writes are a privileged trust boundary: they can bypass password save hashing, application authorization and journal hooks and must be restricted by database roles.
+
+Deploy only after separate operational hardening: TLS, secret management and rotation, login/registration rate limiting, abuse controls, monitoring, backup/restore rehearsal and database least-privilege roles. Current JWTs are bearer credentials; theft permits access until expiry or revocation. Revocation is checked at request admission; an already-authorized in-flight request is not cancelled by logout. MFA, password reset, account recovery and server-managed refresh sessions are deferred. Ledger application hooks protect supported Mongoose paths; raw privileged database access must be controlled operationally.
+
+Dependency advisory applicability and remediation are recorded in [security-advisories.md](security-advisories.md).

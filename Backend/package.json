@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "test:unit": "node --test test/auth.test.js test/startup.test.js",
+    "test:integration": "node --test --test-concurrency=1 test/database.test.js test/auth.integration.test.js test/bootstrap.test.js test/transactions.test.js test/reconciliation.test.js",
+    "check": "node scripts/check-syntax.js",
+    "bootstrap:fictional": "node scripts/bootstrap-fictional.js",
     "dev": "npx nodemon server.js",
     "start": "node server.js"
   },
@@ -16,9 +20,16 @@
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
-    "express": "^5.2.1",
+    "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.9.2",
-    "nodemailer": "^9.0.5"
+    "mongoose": "^9.13.2",
+    "nodemailer": "^10.6.3"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
+    "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

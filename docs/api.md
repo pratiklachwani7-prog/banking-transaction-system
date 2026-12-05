@@ -1,0 +1,62 @@
+# Backend API contract — version 2 fictional finances
+
+Base path `/api`. JSON requests are capped at 16 KiB. Use `Authorization: Bearer <token>` or the HttpOnly session cookie. Explicit authorization takes precedence; invalid explicit headers never fall back to a cookie. Production cookies require HTTPS. State-changing cookie requests enforce same-origin checks; configure `APP_ORIGIN` exactly.
+
+## Authentication and accounts
+
+| Method/path | Input | Success | Boundary |
+| --- | --- | --- | --- |
+| POST `/auth/register` | `email`, `name`, `password` | 201: sanitized `user`, `token`, cookie | No public role assignment; password ≥12 characters and ≤72 UTF-8 bytes |
+| POST `/auth/login` | `email`, `password` | 200: sanitized `user`, `token`, cookie | Generic invalid-credential response |
+| POST `/auth/logout` | No body required | 200; clears cookie and revokes valid token | Repeatable even if no/invalid token |
+| POST `/accounts` | No financial input | 201: `account` | Authenticated owner; zero-balance ordinary INR account |
+| GET `/accounts` | None | 200: owned `accounts` | Current owner only |
+| GET `/accounts/balance/:accountId` | ObjectId path | 200: `accountId`, `balancePaise`, `currency` | Other owner's account returns 404; malformed ID 400; incompatible data 409 |
+| GET `/reconciliation` | None | 200: complete diagnostic report | System role only; details in [reconciliation](reconciliation.md) |
+
+Duplicate registration returns 422. Missing, expired, malformed, revoked and deleted-user sessions return 401. System-only routes return 403 for an ordinary user. Registration ignores requested `systemUser`; account creation ignores requested owner, kind and balance.
+
+## Transfer and fictional issuance
+
+`POST /transactions` requires an authenticated owner of the ordinary sender account:
+
+```json
+{
+  "fromAccount": "111111111111111111111111",
+  "toAccount": "222222222222222222222222",
+  "amountPaise": 10000,
+  "idempotencyKey": "fictional-transfer-001"
+}
+```
+
+`POST /transactions/system/initial-funds` requires a persisted system user who owns the configured `SYSTEM_ACCOUNT_ID` account of kind `system`:
+
+```json
+{
+  "toAccount": "111111111111111111111111",
+  "amountPaise": 100000,
+  "idempotencyKey": "fictional-issuance-001"
+}
+```
+
+The trusted operator may issue fictional funds to any active ordinary account, including another simulated customer's account. Only the designated system source may go negative for issuance. Ordinary transfer routes cannot debit system accounts or credit system accounts.
+
+Both return `{ "transaction": { ... }, "replayed": false }` with 201 on first commit; an identical completed retry returns 200, `replayed: true`, and the same transaction ID. Records include actor, operation, from/to accounts, `amountPaise`, INR currency, completed status, key, fingerprint and creation time. No uncommitted pending state is externally visible.
+
+Amounts must be JSON numbers representing positive safe integer paise, at most `1000000000000` per operation. ₹100 = `10000` paise. Legacy `amount`, strings, fractions, zero, negatives and unknown fields return 400 `INVALID_REQUEST`; **there is no silent rupee conversion**. Accounts must be distinct, active, version 2 and INR-compatible. Keys match `[A-Za-z0-9._:-]{1,128}` and are scoped to actor and operation. Reuse with a different canonical request returns 409 `IDEMPOTENCY_CONFLICT`. Keep the same key when retrying an uncertain result.
+
+| Code | HTTP | Meaning/action |
+| --- | --- | --- |
+| `INVALID_REQUEST` | 400 | Fix request; no financial writes |
+| `ACCOUNT_NOT_FOUND` | 404 | Missing/inaccessible source or destination |
+| `ACCOUNT_UNAVAILABLE` | 409 | Frozen or closed account |
+| `FORBIDDEN` / `FORBIDDEN_ACCOUNT_KIND` | 403 | Role or account-kind boundary |
+| `INSUFFICIENT_FUNDS` | 409 | Conditional debit declined; no financial effect |
+| `BALANCE_LIMIT` | 409 | Credit/issuance would exceed safe integer bounds |
+| `IDEMPOTENCY_CONFLICT` | 409 | Same scoped key, different payload |
+| `INCOMPATIBLE_DATA` | 409 | Legacy records/index or incompatible account; migration review required |
+| `SYSTEM_ACCOUNT_NOT_CONFIGURED` | 503 | Trusted issuer source not configured |
+| `FINANCIAL_INDEXES_NOT_READY` | 503 | Required unique indexes unavailable; do not bypass |
+| `RETRY_SAME_KEY` | 503 | Retry identical payload and key; do not create a new key |
+
+Unexpected errors return a sanitized 500. A lost HTTP response can occur after commit: reuse the original key. Email is excluded from transaction retry callbacks and request success; reliable notifications remain deferred. There is no debit-only cash withdrawal endpoint; the concurrency demonstration withdraws from one ordinary account by transferring to another fictional account.

@@ -1,17 +1,33 @@
-# Handover
+# Handover — 2026-12-05
 
-## Verified state — 2026-12-04
+## Implemented and verified
 
-- Repository: `main` at `17c227b`; clean working tree.
-- Backend: Express/Mongoose banking simulation with authentication, accounts, ledger entries, transfers, and initial funds.
-- Tests: none configured. `npm test` is a placeholder command that exits 1.
-- Syntax: every backend JavaScript file passed `node --check`.
-- Audit: see `docs/audits/EXISTING_PROJECT_AUDIT.md`.
+Three major backend features are implemented: (1) secure authentication/account authorization, (2) atomic idempotent fictional transfers/issuance with a paired ledger, and (3) system-only read-only reconciliation. The approved integer `amountPaise`, stored balance, paired-ledger and designated-system-account decisions were retained. Frontend was explicitly excluded by the approved scope.
 
-## Current gate
+Fresh full verification: `rtk npm test` **43 passed, 0 failed, 0 skipped**, 45.28 seconds; `rtk npm run check` parsed **31 JavaScript files**; full and production-only npm audits both reported **0 vulnerabilities**. See [verification report](docs/verification/2026-12-05-integrity-foundation.md) for actual acceptance results, red/green evidence, limitations and file inventory.
 
-**Gate 2 — Design.** The direction is approved; the detailed Core Transfer Integrity specification is proposed and awaits review. No production implementation is approved.
+The 100-request scenario committed exactly 10 transfers and rejected 90 for insufficient funds, with final source balance 0 and reconciled journal values. Concurrent duplicates produced one payment; mismatched payloads conflicted; every injected write-boundary failure rolled back. Actual isolated MongoDB transactions were used. Unknown-commit acknowledgement was simulated after a real database commit; multi-node failover is unverified.
 
-## Next action
+## Current decisions and safety
 
-Review the specification at `docs/superpowers/specs/2026-12-04-core-transfer-integrity-design.md`. After design approval, prepare an implementation plan and obtain its approval before implementation.
+- Never load `.env` in tests. The harness starts its own temporary loopback MongoDB 8.3.4 single-node replica set using the installed binary; no existing/live/development database was accessed.
+- Version-2 finances use positive integer paise (maximum 1e12 per request). Ordinary balances cannot be negative through the service. Only the configured system account can be negative for fictional issuance.
+- Idempotency is actor/operation-scoped with canonical fingerprints and database uniqueness. Required unique indexes are correctness dependencies; old global idempotency indexes and legacy format records fail closed without automatic conversion or index deletion.
+- No external calls occur in financial retry callbacks. Auth and financial notifications are deferred.
+- Reconciliation reads a consistent snapshot, reports structured findings, caps each collection at 10,000 rows, and never repairs records.
+- Trusted fictional bootstrap requires explicit opt-in and a dedicated empty database; public registration cannot grant system privileges. The CLI was tested only through isolated fixtures and was not run against an existing database.
+- Production startup checks configuration and waits for database/index readiness. Credentials remain private; `.env` is ignored and was not read.
+
+## Security and review
+
+The reproduced three-high/one-critical dependency report was investigated and remediated: Express 5.3.0, body-parser 2.4.0, proxy-addr 2.0.8, Mongoose 9.13.2 and reviewed Nodemailer 10.6.3. Node >=20.19.0 is now required. [Advisory report](docs/security-advisories.md) documents reachability, direct/transitive production exposure, compatibility and offline mail smoke verification.
+
+Independent source reviews covered auth and financial boundaries, integer safety, snapshot consistency, retries, session cleanup and immutability. Findings about startup readiness, corrupt balance reads, bounded JWT lifetime and old indexes were resolved and regression tested. Raw privileged database writes can bypass application hooks; production database roles and backups require operational work.
+
+## Git and continuation
+
+Work started from `main` at `83da722`, preserving the previous uncommitted bearer fix, test dependencies, approved documents and regression test. Work is on `feat/integrity-foundation`; origin is `https://github.com/pratiklachwani7-prog/banking-transaction-system.git`. Fetch confirmed the starting branch was synchronized. The token could not read branch-protection settings (HTTP 403); no merge, deployment or protection bypass was attempted.
+
+Implementation and verification are complete; commit/push recording is the final outstanding release step at the time of this document's first milestone commit. Update this section with actual hashes and remote verification after pushing. Do not count publication as verified until the remote branch matches the local revision.
+
+Next proposed work, requiring a bounded design/plan: owned transaction history and audit timeline; authorized account freeze/closure lifecycle; immutable compensating reversals. No additional feature implementation is currently approved. Legacy migration, frontend, production rate limiting, backup/restore rehearsal, multi-node resilience and deployment remain deferred.

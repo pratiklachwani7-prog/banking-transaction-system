@@ -1,0 +1,64 @@
+# Financial data model and integrity rules
+
+All monetary examples are fictional INR values. New financial records use `formatVersion: 2`. No legacy conversion, automatic migration or destructive maintenance is authorized by this milestone.
+
+## Collections
+
+| Model | Important fields | Responsibility |
+| --- | --- | --- |
+| User | email, name, password hash, systemUser | Current identity and privileged issuance/diagnostic role. Password and role are excluded from ordinary selections. |
+| Account | user, status, currency, formatVersion, kind, balancePaise | Owned account with an explicit stored minor-unit balance. |
+| Transaction | actor, operation, fromAccount, toAccount, amountPaise, currency, status, idempotencyKey, fingerprint, formatVersion | Immutable identity and canonical request record for one committed effect. |
+| Ledger | transaction, account, type, amountPaise, currency, formatVersion | Immutable debit or credit linked to its transaction and account. |
+| Token blacklist | token, createdAt | Logout revocation with TTL housekeeping. |
+
+Account status is `ACTIVE`, `FROZEN` or `CLOSED`; the present API creates active ordinary accounts and does not expose arbitrary status mutation. Account kind is `ordinary` or `system`. Ordinary creation ignores caller-supplied balance, owner, kind and version values and starts at zero.
+
+Amounts are positive integer paise, at most 1,000,000,000,000 per operation. Balances are safe integers. Ordinary balances must be nonnegative. The configured system issuance account may be negative within safe integer bounds solely through controlled fictional funding.
+
+## Invariants and write boundary
+
+For each new committed transaction:
+
+1. One immutable transaction record identifies the authenticated actor and operation.
+2. The source belongs to that actor; source and recipient are distinct and active.
+3. Both accounts use version 2 and INR. Transfers use ordinary accounts; funding uses the configured system source and an ordinary recipient.
+4. A conditional source decrement and bounded recipient increment succeed together.
+5. Exactly one source debit and one recipient credit match the amount and transaction identity.
+6. All writes use one MongoDB session transaction; failure aborts every financial effect.
+7. An ordinary balance equals credits minus debits and remains nonnegative through the service path.
+
+The service uses snapshot reads, majority write concern, bounded retry options and explicit session cleanup. No external email calls occur inside the retryable callback. Completion status is written inside the transaction; uncommitted documents do not serve as externally visible payments.
+
+Sources: [service](../Backend/src/services/transaction.service.js), [account schema](../Backend/src/models/account.model.js), [transaction schema](../Backend/src/models/transaction.model.js), [ledger schema](../Backend/src/models/ledger.model.js).
+
+## Indexes and idempotency
+
+- User email and revoked token values are unique.
+- Accounts index owner and owner/status for protected lookups.
+- Version-2 transactions have a partial unique `(actor, operation, idempotencyKey)` index.
+- Version-2 journal entries have a partial unique `(transaction, type)` index.
+- Source/recipient and journal account indexes support lookups.
+- Blacklist TTL housekeeping removes expired revocation data; expiry enforcement never depends on immediate deletion.
+
+The fingerprint covers canonical operation, normalized source/recipient IDs, amount and INR. Repeating an actor/operation/key with the same fingerprint returns the committed identity; changed financial payload conflicts. Keys belonging to another actor do not reveal that actor's result.
+
+Indexes are correctness dependencies. A legacy global `idempotencyKey` index conflicts with scoped-key guarantees even if legacy documents are absent. Readiness must detect incompatible indexes without automatically dropping them. Follow the implemented readiness checks; never run `syncIndexes` as implicit migration.
+
+## Immutability and trust boundaries
+
+Ledger and transaction models reject supported query updates/deletes, replacements, bulk mutations and saves of existing records. Raw collection access and database administrators can bypass Mongoose middleware. Restrict credentials and preserve independent backups; do not expose generic mutation endpoints.
+
+The service validates references; MongoDB ObjectId fields do not establish relational foreign keys. [Reconciliation](reconciliation.md) checks orphans, exact pairs, actor ownership, currency, amount limits, format and stored balances. It detects discrepancies without deciding how to repair them.
+
+## Legacy data and migration
+
+Financial fields lack defaults that could disguise legacy documents on read. Financial operations reject incompatible format markers instead of interpreting old `amount` values as paise. Account reads reject incompatible records; reconciliation reports them explicitly.
+
+A future migration requires unit/index inventory, verified backup and restore, deterministic conversion rules, rehearsal and reconciliation on a disposable copy, explicit approval and a rollback strategy. Deploying new code must not convert existing records or drop indexes automatically.
+
+## Isolated verification and limits
+
+[The test helper](../Backend/test/helpers/database.js) starts its own loopback replica set and guarded test database without loading the application URI. Raw writes in integration tests deliberately corrupt or reset disposable fixtures; they are not production maintenance commands.
+
+One-member functional tests verify the exercised transaction and snapshot behavior, not production availability, backup quality, multi-node failover or capacity. Reconciliation's 10,000-record-per-collection cap is an explicit educational workload limit. See [learning guide](../toLearn.md) for mechanisms, alternatives and interview questions.

@@ -1,111 +1,56 @@
-const userModel = require("../models/user.model") ;
-const jwt = require("jsonwebtoken") ;
-const emailService = require("../services/email.service");
-const tokenBlackListModel = require("../models/backlist.model");
-
-
-/**
-* - User Register Controller 
-* - POST /api/auth/register
-*/
-
-async function userRegisterController(req,res)
-{
-    const {email,password,name} = req.body ;
-    
-    const existingUser = await userModel.findOne({email}) ;
-
-    if ( existingUser ) 
-    {
-        return res.status(422).json({
-            message:"User Already Exist with Email." ,
-            status : "Failed" ,
-        })
-    }
-
-    const user = await userModel.create({email,password,name}) ;
-    const token = jwt.sign( {userId:user._id} , process.env.JWT_SECRET , {expiresIn: "3d"} ) ;
-    res.cookie("token" , token) ;
-
-    res.status(201).json({
-        user:{
-            _id:user._id ,
-            email : user.email,
-            name:user.name ,
-        },
-        token
-    })
-
-    await emailService.sendRegisterEmail(user.email , user.name) ;
+const crypto = require('node:crypto');
+const users = require('../models/user.model');
+const jwt = require('jsonwebtoken');
+const blacklist = require('../models/backlist.model');
+const { extractToken, cookieWriteAllowed } = require('../middleware/auth.middleware');
+const MAX_AGE = 3 * 24 * 60 * 60 * 1000;
+function cookieOptions() {
+  return { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: MAX_AGE };
 }
-
-/**
- * - Userlogin Controller
- * - POST /api/auth/login
- */
-
-async function userLoginController(req,res)
-{
-    const {email,password} = req.body ;
-
-    const user = await userModel.findOne({email}).select("+password") ;
-
-    if (!user )
-    {
-        return res.status(401).json({
-            message:"Email / Password is INVALID",
-        })
-    }
-    const isValidPassword = await user.comparePassword(password) ;
-    if ( !isValidPassword ) 
-    {
-        return res.status(401).json({ 
-            message:"Email or Password is INVALID" ,
-        })
-    }
-    const token = jwt.sign( {userId:user._id} , process.env.JWT_SECRET , {expiresIn: "3d"} ) ;
-    res.cookie("token" , token) ;
-
-    res.status(200).json({
-        user:{
-            _id:user._id ,
-            email : user.email,
-            name:user.name ,
-        },
-        token
-    })
-
-    await emailService.sendLoginEmail(user.email , user.name) ;
+function credentials(body, registration) {
+  if (!body || typeof body.email !== 'string' || typeof body.password !== 'string') return null;
+  const email = body.email.trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !body.password.length || Buffer.byteLength(body.password, 'utf8') > 72) return null;
+  if (registration && (body.password.length < 12 || typeof body.name !== 'string' || !body.name.trim() || body.name.trim().length > 100)) return null;
+  return { email, password: body.password, ...(registration ? { name: body.name.trim() } : {}) };
 }
-
-/**
- * - User logout Controller
- * POST /api/auth/logout
- */
-async function userLogOutController(req,res)
-{
-    const token = req.cookies.token || req.headers.authorization?.split(" ")[1]
-    if (!token)
-    {
-        res.status(200).json({
-            message:"User logged out Successfully"
-        })
+function session(res, user, status) {
+  const token = jwt.sign({ userId: String(user._id) }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '3d', jwtid: crypto.randomUUID() });
+  res.cookie('token', token, cookieOptions());
+  res.set('Cache-Control', 'no-store');
+  return res.status(status).json({ user: { _id: user._id, email: user.email, name: user.name }, token });
+}
+async function userRegisterController(req, res) {
+  const input = credentials(req.body, true);
+  if (!input) return res.status(400).json({ message: 'Valid email, name and password (12 characters minimum, 72 bytes maximum) required' });
+  try {
+    const user = await users.create(input);
+    return session(res, user, 201);
+  } catch (error) {
+    if (error.code === 11000) return res.status(422).json({ message: 'Email already registered' });
+    throw error;
+  }
+}
+async function userLoginController(req, res) {
+  const input = credentials(req.body, false);
+  if (!input) return res.status(400).json({ message: 'Valid email and password required' });
+  const user = await users.findOne({ email: input.email }).select('+password');
+  if (!user || !await user.comparePassword(input.password)) return res.status(401).json({ message: 'Invalid email or password' });
+  return session(res, user, 200);
+}
+async function userLogOutController(req, res) {
+  if (!cookieWriteAllowed(req)) return res.status(403).json({ message: 'Cross-origin cookie request rejected' });
+  const token = extractToken(req);
+  if (token) {
+    try {
+      jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+      await blacklist.updateOne({ token }, { $setOnInsert: { token } }, { upsert: true });
+    } catch (error) {
+      if (!['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'].includes(error.name) && error.code !== 11000) throw error;
     }
-
-    res.cookie("token","");
-
-    await tokenBlackListModel.create({
-        token:token
-    })
-
-    res.clearCookie("token");
-
-    res.status(200).json({
-        message:"User Logged Out Successfully"
-    })
+  }
+  const { maxAge, ...options } = cookieOptions();
+  res.clearCookie('token', options);
+  return res.status(200).json({ message: 'User logged out successfully' });
 }
-module.exports = {
-    userRegisterController ,
-    userLoginController ,
-    userLogOutController ,
-}
+module.exports = { userRegisterController, userLoginController, userLogOutController };

@@ -19,4 +19,12 @@ Inspect status, branch, remote, history, synchronization and applicable branch p
 
 ## Current phase
 
-Discovery and audit. See `docs/audits/EXISTING_PROJECT_AUDIT.md` for evidence and `HANDOVER.md` for the next approval gate.
+Backend integrity foundation implemented and acceptance-tested. See `HANDOVER.md` and `docs/verification/2026-12-05-integrity-foundation.md` for current test/publication evidence and the next gate. Historical audit findings describe the pre-foundation state, not present behavior.
+
+## Test and data boundaries
+
+- Run tests from `Backend` with `rtk npm test` and parsing checks with `rtk npm run check`.
+- Tests must use the owned disposable replica-set helper, never `.env`, `MONGODB_URI`, or an existing database. Preserve real database contents and indexes.
+- Monetary APIs accept integer `amountPaise`; never silently reinterpret old `amount` values.
+- New financial writes go through the transaction service, including fictional issuance. Preserve scoped uniqueness, paired journal entries, atomic balances and key-safe retry behavior.
+- Reconciliation is read-only. Never add automatic repair, legacy conversion, index dropping or `syncIndexes` as a convenience.

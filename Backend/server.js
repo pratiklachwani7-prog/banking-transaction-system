@@ -1,12 +1,14 @@
-//To start the server
-require("dotenv").config() ;
-const app = require("./src/app") ;
-const connectDB = require("./src/config/db") ;
-
-
-connectDB() ;
-app.listen(3000 , () => 
-    {
-        console.log("Server is Running on Port 3000 ") ;
-    } ) ;
-
+async function main() {
+  require('dotenv').config();
+  try {
+    await require('./src/config/startup').start();
+    console.log('Banking simulation server is ready');
+  } catch {
+    // Connection errors may include credentials or hosts; never print their contents.
+    console.error('Server startup failed: check configuration, database and index readiness');
+    await require('mongoose').disconnect().catch(() => {});
+    process.exitCode = 1;
+  }
+}
+if (require.main === module) main();
+module.exports = { main };
