@@ -4,6 +4,8 @@ const Account = require('../models/account.model');
 const Transaction = require('../models/transaction.model');
 const Ledger = require('../models/ledger.model');
 const User = require('../models/user.model');
+const Audit = require('../models/audit.model');
+const { recordFinancial } = require('./audit.service');
 const MAX_AMOUNT_PAISE = 1000000000000;
 function fail(status, code) { return Object.assign(new Error(code), { status, code }); }
 const validId = value => typeof value === 'string' && /^[a-f\d]{24}$/i.test(value);
@@ -41,6 +43,7 @@ function createFinancialService({ checkpoint = async () => {} } = {}) {
     validate(input, operation);
     if (!actor?._id) throw fail(401, 'UNAUTHORIZED');
     await requireFinancialIndexes();
+    await Audit.init();
     if (operation === 'funding') {
       const issuer = await User.findById(actor._id).select('+systemUser');
       if (!issuer?.systemUser) throw fail(403, 'FORBIDDEN');
@@ -86,6 +89,10 @@ function createFinancialService({ checkpoint = async () => {} } = {}) {
         await checkpoint('debit-ledger');
         await Ledger.create([{ formatVersion: 2, transaction: transaction._id, account: toAccount, type: 'CREDIT', currency: 'INR', amountPaise: input.amountPaise }], { session });
         await checkpoint('credit-ledger');
+        const author = await User.findById(actor._id).select('+systemUser').session(session);
+        if (!author) throw fail(401,'UNAUTHORIZED');
+        await recordFinancial({transaction,actorRole:author.systemUser?'system':'user',session});
+        await checkpoint('audited');
         return { transaction: transaction.toObject(), replayed: false };
       }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, maxCommitTimeMS: 10000, timeoutMS: 60000 });
     } catch (error) {

@@ -8,7 +8,7 @@ function validateConfiguration(env) {
   return { port };
 }
 async function initializeModels() {
-  const models = ['user', 'account', 'transaction', 'ledger', 'backlist'].map(name => require(`../models/${name}.model`));
+  const models = ['user', 'account', 'transaction', 'ledger', 'backlist', 'audit'].map(name => require(`../models/${name}.model`));
   await Promise.all(models.map(model => model.init()));
 }
 function listen(port) {

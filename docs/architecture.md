@@ -1,0 +1,69 @@
+# Banking backend architecture and decisions
+
+## Context and current implementation
+
+The fictional banking simulation remains one Express/Mongoose backend and one MongoDB replica set. Customers authenticate, manage owned resources and transfer fictional integer paise. A persisted system role issues fictional funds and reads administrative diagnostics. There is no new frontend, Redis, queue, container, distributed saga or deployment in Features 4–6.
+
+```mermaid
+flowchart LR
+  Customer --> Auth[JWT / current persisted user]
+  Operator[System operator] --> Auth
+  Auth --> API[Validated owner / role routes]
+  API --> Read[History + bounded snapshot statements]
+  API --> Money[Atomic financial command service]
+  Money --> DB[(MongoDB replica set)]
+  Money --> Audit[Append-only financial audit]
+  DB --> Pair[Paired immutable ledger]
+  Read --> DB
+  API --> Recon[Read-only snapshot reconciliation]
+  Recon --> DB
+```
+
+History/audit are implemented; lifecycle/reversals are approved and in progress until the verification report marks their own acceptance/push evidence. The data/flow diagrams expand alongside those milestones.
+
+## Financial and read models
+
+```mermaid
+erDiagram
+  USER ||--o{ ACCOUNT : owns
+  ACCOUNT ||--o{ TRANSACTION : sends_or_receives
+  TRANSACTION ||--|{ LEDGER : links
+  ACCOUNT ||--o{ LEDGER : receives_entries
+  TRANSACTION ||--o| AUDIT : prospectively_records
+  USER ||--o{ AUDIT : acts
+```
+
+Every financial command commits one transaction, conditional debit, bounded credit, two equal linked ledger entries and one prospective audit event in a MongoDB session. Audit `eventKey` uniqueness prevents repeated committed evidence on replay. Both journal and audit reject supported application mutation paths; raw database access remains privileged. Historical transactions predating this audit feature are not backfilled.
+
+```mermaid
+sequenceDiagram
+  participant C as Authenticated caller
+  participant S as Financial service
+  participant M as MongoDB session
+  C->>S: validated payload + actor/operation/key
+  S->>M: snapshot transaction
+  S->>M: lookup existing scoped key/fingerprint
+  alt already committed
+    M-->>S: same identity or conflict
+  else new command
+    S->>M: claim + conditional debit + bounded credit
+    S->>M: linked DEBIT/CREDIT + immutable audit
+    S->>M: majority commit
+  end
+  S-->>C: new201 / replay200 / sanitized error
+```
+
+## Read decisions and trade-offs
+
+1. **Keyset over offsets:** account-direction `(account, createdAt desc, _id desc)` indexes support deterministic seek order and avoid deep offset traversal. Cursors are purpose-HMAC signed, versioned and bound to the caller/account/filter. A cursor never grants permission; ownership is checked again. A fixed upper timestamp suppresses later rows but separate page requests are not one snapshot. Historical in-flight commits can appear later.
+2. **Exact bounded statements:** snapshot reads include opening history and interval movements, validate associated transactions/pairs and sum each safe integer with BigInt before string serialization. A 10,000-entry cap applies to all relevant ledger history before the requested end. Fail explicitly rather than certify a partial report. Large datasets need a separately designed background/incremental export.
+3. **Explicit safe projections:** customers see financial identity, direction, amount/time/status, journal references and later reversal links. Keys, fingerprints, credential documents and private administrative reasons stay out. Administrative routes require the persisted system role.
+4. **Prospective append-only audit:** event insertion is in the business transaction, not an after-commit log call. Required audit write failure aborts money. No fabricated historical authorization is added to existing data.
+
+Query-plan evidence is local fixed-fixture evidence, not a production throughput claim. A hinted sender-index query is tested for an index scan, no blocking sort and expected key/document counts; unhinted planner choices can vary with cardinality and versions.
+
+## Failure and recovery boundaries
+
+Invalid/unauthorized requests perform no financial writes. Insufficient funds and bounded-balance conflicts abort the whole transaction. Driver transient retries remain bounded and callbacks contain no external calls. Unknown commit acknowledgement is resolved by the same scoped key; callers must keep that key. Snapshot sessions always end on success/error. MongoDB remains authoritative; no speculative financial cache is introduced.
+
+No migration, index dropping or legacy reinterpretation is authorized. Reconciliation and statements report incompatible evidence without repair. Deployment rollback must account for expanded financial formats, not blindly run an older binary against new operation types. Further lifecycle/reversal decisions and accepted limitations are documented as those milestones are verified.

@@ -23,12 +23,15 @@ app.use("/api/auth",authRouter)  ;
 app.use("/api/accounts",accountRouter) ;
 app.use("/api/transactions",transactionRouter) ;
 app.use('/api/reconciliation', require('./routes/reconciliation.routes'));
+app.use('/api', require('./routes/history.routes'));
+app.use('/api/admin', require('./routes/admin.routes'));
 
 app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const knownCodes = new Set(['INVALID_REQUEST', 'INCOMPATIBLE_DATA', 'IDEMPOTENCY_CONFLICT', 'UNAUTHORIZED', 'FORBIDDEN',
         'SYSTEM_ACCOUNT_NOT_CONFIGURED', 'ACCOUNT_NOT_FOUND', 'ACCOUNT_UNAVAILABLE', 'FORBIDDEN_ACCOUNT_KIND',
-        'BALANCE_LIMIT', 'INSUFFICIENT_FUNDS', 'RETRY_SAME_KEY', 'FINANCIAL_INDEXES_NOT_READY']);
+        'BALANCE_LIMIT', 'INSUFFICIENT_FUNDS', 'RETRY_SAME_KEY', 'FINANCIAL_INDEXES_NOT_READY',
+        'INVALID_CURSOR','TRANSACTION_NOT_FOUND','HISTORY_LIMIT_EXCEEDED']);
     if (knownCodes.has(error.code) && [400, 401, 403, 404, 409, 503].includes(error.status)) {
         return res.status(error.status).json({ code: error.code, message: error.code });
     }

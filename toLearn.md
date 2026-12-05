@@ -2,23 +2,23 @@
 
 ## Extended-session learning status — Milestones 4–11
 
-**Latest scope:** Features 4–6 (history/audit, lifecycle and compensating reversals) are active proposals; frontend/performance/Redis/container/CI topics remain future study. The [combined implementation plan](docs/superpowers/plans/2026-12-05-history-lifecycle-reversals.md) is ready for joint approval with the existing design. No new concept is marked implemented merely because its plan exists.
+**Latest scope:** The user explicitly approved Features 4–6 (history/audit, lifecycle and compensating reversals) and the [combined implementation plan](docs/superpowers/plans/2026-12-05-history-lifecycle-reversals.md). Implementation is underway; acceptance/publication status belongs in the verification report. Frontend/performance/Redis/container/CI topics remain future study. No concept is marked personally mastered merely because a plan or implementation exists.
 
-The new [eight-milestone design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) introduces the topics below. Their implementation is **pending specification approval**. Reading or AI implementation never establishes personal mastery. Use these learning states independently: introduced; implemented in project (only after verified code exists); requires further study; requires practical revision; interview-ready only after personal verification.
+The [eight-milestone design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) introduces the topics below; only its Features 4–6 scope is approved for this session. Reading or AI implementation never establishes personal mastery. Use these learning states independently: introduced; implemented in project (only after verified code exists); requires further study; requires practical revision; interview-ready only after personal verification.
 
 | Topic group | Current project/learning status | Initial mechanism to study |
 | --- | --- | --- |
-| Keyset pagination, compound indexes, historical statements | Introduced in design; requires further study | Sort by timestamp + unique ID; bind cursor to filters; compute opening/movement/closing values exactly |
-| Append-only administrative audit | Introduced in design; requires further study | Commit an immutable audit event in the same database transaction as the business change |
-| State machines and optimistic versions | Introduced in design; requires further study | Allowlisted transitions + expected revision prevent stale state changes |
-| Compensation versus database rollback/refund | Introduced in design; requires further study | A new inverse payment preserves the committed original; pre-commit rollback creates no payment |
+| Keyset pagination, compound indexes, historical statements | Approved implementation underway; requires further study | Sort by timestamp + unique ID; bind cursor to filters; compute opening/movement/closing values exactly |
+| Append-only administrative audit | Approved implementation underway; requires further study | Commit an immutable audit event in the same database transaction as the business change |
+| State machines and optimistic versions | Approved implementation underway; requires further study | Allowlisted transitions + expected revision prevent stale state changes |
+| Compensation versus database rollback/refund | Approved implementation underway; requires further study | A new inverse payment preserves the committed original; pre-commit rollback creates no payment |
 | React/TypeScript, accessible forms, E2E | Introduced in design; requires practical study | A typed same-origin client consumes real APIs; backend permissions remain authoritative |
 | Throughput, latency percentiles, profiling/query plans | Introduced in design; measurements pending | Measure the same isolated workload before/after an evidence-driven change |
 | Redis, BullMQ, outbox, leases, idempotent consumers | Introduced in design; runtime/implementation pending | Durable Mongo event intent bridges publication gaps; delivery can repeat, financial effects cannot |
 | Images, containers, replica-set-aware Compose | Introduced in design; Docker unavailable locally | Build/runtime separation, health, volumes and networking need actual container verification |
 | CI, continuous delivery, controlled release permissions | Introduced in design; workflow unimplemented | Automated test/build gates differ from package publication and deployment |
 
-Implementation-specific prerequisites, commands, source functions, mistakes, exercises, verification results and interview questions will be added as each feature is actually implemented; they are not fabricated at the design stage. Official starter resources are linked in the consolidated specification. The foundation topics below describe existing verified code and still require the student's own study/revision.
+Extension learning notes below explain the approved mechanisms; final implementation/test details must be checked against the actual source and dated verification report. Official starter resources are linked in the consolidated specification. The foundation topics below describe existing verified code and still require the student's own study/revision.
 
 This guide explains concepts introduced in the backend integrity milestone. All examples use fictional INR accounts. Study both the mechanisms and their limits. Actual execution results belong in verification documentation; inclusion here does not claim personal mastery or production readiness.
 
@@ -246,10 +246,184 @@ This guide explains concepts introduced in the backend integrity milestone. All 
 
 **Interview Q:** What makes the 100-request test meaningful? **A:** Exact success/rejection counts, final balance, no negative ordinary balance, one effect per accepted key and consistent journal pairs. Report infrastructure failures separately from expected insufficient-funds rejections.
 
+## 15. Compound indexes and query execution plans
+
+**Learning status:** Introduced; approved project implementation in progress; requires further study and practical revision. Interview readiness requires personally reproducing an explain plan.
+
+**Prerequisites:** JavaScript objects, database filters, sorting and the account/transaction relationship.
+
+**Meaning/problem:** A database index is a searchable ordering of selected fields. A compound index orders several fields together. Without a suitable index, a small history page can still require scanning/sorting many transactions.
+
+**Mechanism:** An index beginning with an account identifier can narrow to that account, then traverse a compatible timestamp/ID order. Prefix order matters: an index designed for source-account history does not automatically solve recipient-account history. The query planner chooses a plan; creating an index is not proof that it is used.
+
+**Project:** The history design uses source and recipient indexes with `(account reference, createdAt descending, _id descending)`. Relevant files are `Backend/src/models/transaction.model.js`, `Backend/src/services/history.service.js` and the isolated history tests. Actual plan observations belong in verification documentation, not a guessed performance claim.
+
+**Example/command:** On a disposable fixture, run the Mongoose query's `.explain('executionStats')` and inspect keys examined, documents examined, returned rows and whether an extra blocking sort appears. Compare the actual query with the intended compound index.
+
+**Trade-offs:** Indexed retrieval can avoid a full collection scan, but each extra index consumes space and increases write/index-maintenance cost. Offset pagination may examine roughly the skipped prefix plus page size; a well-indexed keyset query seeks near its boundary and examines the next relevant rows. These are workload-dependent costs, not universal measured guarantees.
+
+**Common mistakes:** Adding many indexes without query evidence; ignoring the recipient direction; measuring tiny fixtures and claiming production capacity; dropping correctness indexes for speed.
+
+**Interview Q:** Why include `_id` after `createdAt`? **A:** Different transactions can share a timestamp; a unique tie-breaker makes ordering deterministic and defines an unambiguous next-page boundary.
+
+**Resource:** [MongoDB compound indexes](https://www.mongodb.com/docs/manual/core/indexes/index-types/index-compound/), [explain results](https://www.mongodb.com/docs/manual/reference/explain-results/).
+
+## 16. Cursor pagination, authorization and exact statements
+
+**Learning status:** Introduced; approved implementation in progress; personal practical revision required.
+
+**Prerequisites:** Sorting, ObjectIds, request validation, HMAC basics and integer paise.
+
+**Meaning/problem:** Offset pagination asks to skip a number of rows. Cursor pagination asks for rows after a previously observed ordered boundary. Cursors make large histories more manageable, but a cursor must not become an access credential.
+
+**Mechanism:** A history cursor carries a version, last `(createdAt, _id)` tuple, upper watermark and normalized account/filter binding. A purpose-separated HMAC detects modification. Every page still checks the authenticated caller's current ownership. A valid cursor copied to another account or different filters must be refused.
+
+**Project:** `Backend/src/services/history.service.js` and its controller/router implement bounded pages, direction/date/operation/identifier filters and safe projections. Customer responses omit idempotency fingerprints/keys and administrative reasons. Separate page requests do not hold a long-lived MongoDB snapshot; a statement uses one bounded snapshot instead.
+
+**Example:** With equal timestamps and IDs `...03`, `...02`, `...01`, a descending two-row page ends at `...02`; the next page uses the strict tuple boundary and returns `...01`, not `...02` again. A newer insertion should not shift an offset-based page boundary into a duplicate.
+
+**Statements:** Opening balance is the signed journal before the interval; closing balance equals opening plus interval credits minus debits. Add safe integer entries directly into BigInt, or another exact representation. Converting a rounded Number sum to BigInt cannot repair lost precision. A cap must cover all journal entries needed for the historical opening plus movements, not just visible interval rows.
+
+**Alternatives/trade-offs:** Offsets are simple and support numbered pages, but deep offsets and concurrent inserts are awkward. Keysets favor next/previous navigation and need careful compound filters. Bounded statements may refuse very large histories; asynchronous exports require a later separately designed capability.
+
+**Common mistakes:** Unsigned/unbounded JSON cursors; cursor authorization without ownership checks; silently changing filters; claiming separate pages are one snapshot; using today's balance as a historical opening; unsafe CSV fields.
+
+**Interview Q:** Does signing a cursor hide its contents? **A:** No. HMAC authenticates contents; it does not encrypt them. Keep payloads minimal and never put secrets inside.
+
+**Resource:** [MongoDB range-query pagination](https://www.mongodb.com/docs/manual/reference/method/cursor.skip/#using-range-queries), [Node crypto](https://nodejs.org/api/crypto.html).
+
+## 17. Append-only financial and administrative audit trails
+
+**Learning status:** Introduced; implementation underway; requires personal inspection of atomic failure tests.
+
+**Prerequisites:** Database transactions, immutable journal entries and authentication versus authorization.
+
+**Meaning/problem:** A financial transaction records money movement; an administrative audit event records who performed a permitted business action and why. An ordinary console log after commit can be lost, duplicated or detached from the actual action.
+
+**Mechanism:** Insert a validated immutable audit event in the same MongoDB session as its business change. A unique logical event identity prevents a retry from creating another audit event. Keep identity and request fingerprint separate: the same actor/operation/key must find its original claim even if a conflicting request changes its payload.
+
+**Project:** `Backend/src/models/audit.model.js` defines constrained fields and supported-path immutability; `Backend/src/services/audit.service.js` helps create/read events. Financial events join `transaction.service.js`; lifecycle events join `account-lifecycle.service.js`. Private reasons are available through authorized administrative reads, not customer history.
+
+**Example:** If freezing an account succeeds but its audit insert fails, the transaction aborts the freeze as well. If the final response is lost after both commit, the same command key replays the existing action/event rather than freezing twice.
+
+**Alternatives/trade-offs:** Application logs remain useful for operational diagnostics but are not a transactional audit ledger. External append-only storage or tamper-evident signatures could strengthen independent evidence, but add infrastructure and are not implemented here. Raw database administrators can bypass Mongoose hooks, so permissions/backups remain separate controls.
+
+**Common mistakes:** Copying arbitrary request bodies into audit metadata; exposing personal or secret fields; writing audit after commit; backfilling invented evidence for old actions; including the payload fingerprint in the unique key identity.
+
+**Interview Q:** Why can a changed payload not be part of the unique claim key? **A:** It would produce a different unique value and permit another effect. The stable key identifies the request slot; the separate fingerprint determines whether a retry agrees with the original.
+
+**Resource:** [MongoDB transactions](https://www.mongodb.com/docs/manual/core/transactions/). See the project audit model and acceptance tests for the narrower actual guarantee.
+
+## 18. State machines, revisions and concurrent account management
+
+**Learning status:** Introduced; approved lifecycle work underway; requires practical revision and personally drawing the transition diagram.
+
+**Prerequisites:** Conditions, enums, role-based access, atomic updates and MongoDB write conflicts.
+
+**Meaning/problem:** A finite state machine defines allowed states and transitions. An account should not jump from CLOSED back to ACTIVE or be closed while it still holds money merely because a generic update endpoint accepts the fields.
+
+**Mechanism:** The approved states are ACTIVE, FROZEN and CLOSED. A system operator can freeze/unfreeze; an owner or operator can close an active ordinary account only at zero balance. CLOSED is terminal. An expected revision rejects stale decisions; the transaction atomically updates state/revision and inserts the audit claim/event.
+
+**Project:** `Backend/src/services/account-lifecycle.service.js` centralizes these rules instead of spreading them across controllers. `account.model.js` adds explicitly bounded settings/revision fields; account and administrative routes expose separate permission boundaries. A truly absent revision on existing version-2 data is initial zero; null/malformed values are incompatible and are not silently rewritten.
+
+**Example:** Two clients both read revision 0. The first successful change increments it to 1. The second command, still expecting 0, returns a conflict. A transfer and freeze also write the same account document within transactions, so MongoDB forces a serial outcome or retry instead of allowing a stale ACTIVE read to bypass the later state.
+
+**Trade-offs:** Optimistic concurrency works well when conflicts are manageable but clients must refresh/review a stale decision. Locks or long-held database transactions would add contention. A separate SUSPENDED state is omitted until it has a distinct business rule. The system issuance account is protected from ordinary lifecycle actions.
+
+**Common mistakes:** Allowing clients to set owner/balance/kind through settings; checking balance outside the close transaction; treating missing revision as any falsy value; rejecting an already committed same-key replay because the current revision changed later.
+
+**Interview Q:** Why is an ACTIVE predicate alone insufficient if you read it outside the transaction? **A:** Another request may freeze the account after that read. The authoritative conditional write and transaction conflict must include the account being changed.
+
+**Resource:** [MongoDB atomicity and concurrency](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/).
+
+## 19. Compensation, rollback, refunds and saga alternatives
+
+**Learning status:** Introduced; approved reversal implementation underway; personally reproduce success/failure/concurrent uniqueness tests before claiming mastery.
+
+**Prerequisites:** ACID, double-entry journals, idempotency and authorization.
+
+**Meaning/problem:** A database rollback removes an uncommitted attempt. Once a payment commits, deleting its history is not a safe business reversal. A compensating transaction is a new linked movement that offsets the old movement while preserving the original evidence.
+
+**Mechanism:** For a full ordinary transfer A→B, a system-authorized reversal derives B→A and the exact same amount from the original. Both accounts must satisfy the approved active/ordinary rules and B must still have funds. A partial refund, reversal of issued funds or reversal-of-reversal is outside this bounded workflow.
+
+**Project:** `transaction.service.js` supplies the atomic conditional balances/paired journal path; transaction records gain immutable reversal lineage; `reconciliation.service.js` verifies exact inversion and authorizing audit evidence. A reversal-only unique `reversalOf` index admits one compensation per original while excluding ordinary rows without that field. Original `status` remains COMPLETED; history derives reversal state from the linked compensation.
+
+**Example:** A sends 10000 paise to B. Reversal inserts a separate B debit and A credit of 10000, plus its own transaction/audit. If B has spent those funds, the reversal returns insufficient funds and creates no partial compensation; ordinary overdrafts are never the fallback.
+
+**Concurrency/retry:** Same key/payload returns the same committed reversal. Different keys racing for the same original produce one committed compensation, with the other reporting already reversed. Check a committed scoped key before current-state/duplicate-original rejection, so an uncertain-response retry remains safe.
+
+**Alternatives/trade-offs:** A refund is a separate business obligation and may differ from reversing the original. Distributed sagas coordinate steps across services through compensations and often involve eventual consistency; this project has one authoritative transactional database, so introducing a saga engine would add unnecessary complexity. Reconciliation checks consistent lineage; it does not automatically decide how to recover frozen/closed or insufficient-funds cases.
+
+**Common mistakes:** Editing the original to REVERSED despite immutability; accepting client reversal amounts/accounts; using a version-only partial unique index that also indexes missing references; weakening ordinary ownership checks to support administrative reversal; reading audit authorization outside the reconciliation snapshot.
+
+**Interview Q:** Does compensation erase the first transaction? **A:** No. It creates another committed business event. Both remain auditable and statement movements show the two effects.
+
+**Resource:** [MongoDB transaction guarantees](https://www.mongodb.com/docs/manual/core/transactions/), [project reversal design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md).
+
+## 20. Git branches, remotes, authors and committers
+
+**Learning status:** Introduced and exercised in the repository; requires personal command-line revision. Implementation work does not imply Git proficiency.
+
+**Prerequisites:** Files, snapshots, terminal commands and the difference between a local machine and GitHub.
+
+**Meaning/problem:** A commit is an identified snapshot/history object; a branch is a movable name for a commit. A remote is a named repository URL. `origin/main` is a locally cached remote-tracking ref, not a live view of GitHub until fetched.
+
+**Mechanism/project example:** During this investigation, `git ls-remote` showed GitHub `main` had advanced to merge commit `ef663fc`, while local `origin/main` still pointed to `83da722`. `git fetch origin` refreshed the tracking ref without changing working files. The new main tree matched the feature tree, but its history included the merge. Compare refs and ancestry, not only files.
+
+**Identity:** The author records who originally created a change; the committer records who created/applied the commit object. Their dates/identities can differ after certain workflows. GitHub login attribution is a separate association based on commit metadata. The active repository's configured identity comes from `.git/config`; a global config change would affect other projects and was not performed.
+
+**Commands:** `rtk git remote -v`, `rtk git branch -vv`, `rtk git fetch origin`, `rtk git ls-remote --heads origin`, `rtk git log --format="%h | %an | %ae | %cn | %ce"`, `rtk git config --show-origin --get user.email`.
+
+**Alternatives/trade-offs:** A repository-local confirmed email is appropriate when one project needs a different identity; a GitHub-provided noreply address can protect email privacy. Never guess the correct email or rewrite published history just to alter a graph. Commit identity is public metadata, not an authentication token.
+
+**Common mistakes:** Assuming a successful push means merged; reading stale remote refs; confusing authenticated pusher with original author; changing global configuration for one project; force-pushing history to manufacture activity.
+
+**Interview Q:** Does fetch merge code? **A:** No. Fetch downloads objects and updates remote-tracking refs. Applying those changes to the current branch is a separate operation with its own review requirements.
+
+**Resource:** [Git remote documentation](https://git-scm.com/docs/git-remote), [Git configuration](https://git-scm.com/docs/git-config).
+
+## 21. Pull requests, normal merges and squash merges
+
+**Learning status:** Introduced; existing PR #1 merge verified. Requires practical review; this session's new PR status is recorded separately after verification.
+
+**Prerequisites:** Branch ancestry, commits, diffs and automated tests.
+
+**Meaning/problem:** A pull request proposes changes from a head/compare branch into a base branch. It provides a review/check boundary. It does not merge code merely by existing or by being pushed.
+
+**Mechanism/project example:** PR #1 used base `main` and head `feat/banking-milestones-4-11`; it was merged between sessions at `ef663fc`. Its merge commit has the old main and feature tips as parents, preserving the individual engineering commits. This was verified from GitHub API and local ancestry, not inferred from a branch name.
+
+**Trade-offs:** A normal merge keeps branch topology and individual commits. Squash merge creates one combined commit in the base, giving a simpler base history while discarding those individual commit identities from that ancestry. Rebase workflows create a linear history but can create new commit identities. Repository policy and reviewability determine the choice, not a desired contribution count.
+
+**Commands:** `rtk git log --oneline --all --decorate`, `rtk git branch -r --contains <commit>`, `rtk proxy gh pr view <number>`, and the verified comparison URL in [the contribution report](docs/github-contributions.md). Use a body file for multiline PR descriptions to preserve exact text safely.
+
+**Common mistakes:** Choosing outdated `main` as a development starting point; opening a PR against the wrong base; merging without financial/security regression; claiming deployment from a merge; treating an API-token permission failure as permission to bypass protection.
+
+**Interview Q:** Can two branches have identical files but different history? **A:** Yes. The investigation found exactly that: the default branch had a merge commit in addition to the feature history, while both trees were identical.
+
+**Resource:** [GitHub merge methods](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-merge-methods-on-github).
+
+## 22. GitHub contribution attribution and evidence
+
+**Learning status:** Introduced and investigated with real authorized API evidence; personally verify the report and relevant profile entries.
+
+**Prerequisites:** Commit author metadata, remote/default branch and pull-request ancestry.
+
+**Meaning/problem:** A push proves that objects reached a remote ref. Contribution credit has additional eligibility requirements; a feature-only push need not appear as a commit contribution yet.
+
+**Project evidence:** The [investigation](docs/github-contributions.md) confirms that the requested published commits map to the intended GitHub account, PR #1 has merged into the verified default branch, and the contribution API already counts this repository's activity. The exact findings are a dated snapshot, not a promise about a browser's rendering or future counts.
+
+**Verification:** Inspect `git config --show-origin`, commit author/committer metadata, live remote refs, default-branch metadata, commit API `author.login`, PR merge fields and contribution API evidence. Never infer association solely from a matching display name. If association is not verifiable, compare the exact commit email with the user's confirmed GitHub settings rather than inventing an address.
+
+**Trade-offs/mistakes:** Website refresh/processing time can differ from API observation. Legitimate engineering history must remain intact; artificial commits, timestamp manipulation or force-push rewriting are not remedies. A confirmed attributed commit needs no speculative identity change.
+
+**Interview Q:** What are the separate claims in “committed, pushed, merged and deployed”? **A:** They describe different observable states: a local history object, a remote ref, inclusion in the base branch, and running application delivery to an environment. Each needs separate evidence.
+
+**Resource:** [GitHub profile contribution criteria](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference), [missing contribution troubleshooting](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions).
+
 ## Deferred study and next stages
 
 - Legacy migration needs inventory, verified backup/restore, unit conversion and separate approval; no automatic conversion is included.
 - Durable external notifications need an outbox or equivalent recovery and delivery-idempotency design.
 - Deployment abuse controls, multi-node resilience, performance and operational monitoring need their own acceptance criteria.
-- Frontend integration and transaction history should build on the verified backend contract.
+- Frontend integration should build on the current backend contract after the approved history/lifecycle/reversal session is verified. Final status belongs in HANDOVER and the dated report.
 - Redis, microservices, containers, Kubernetes and fraud models remain deferred until a concrete problem and trustworthy data justify them.

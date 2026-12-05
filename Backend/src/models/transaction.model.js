@@ -12,6 +12,9 @@ const schema = new mongoose.Schema({
   fingerprint: { type: String, required: true, immutable: true },
 }, { timestamps: { createdAt: true, updatedAt: false }, strict: 'throw' });
 schema.index({ actor: 1, operation: 1, idempotencyKey: 1 }, { unique: true, partialFilterExpression: { formatVersion: 2 } });
+schema.index({ fromAccount:1, createdAt:-1, _id:-1 });
+schema.index({ toAccount:1, createdAt:-1, _id:-1 });
+schema.index({ createdAt:-1, _id:-1 });
 function immutable() { throw new Error('Committed transactions are immutable'); }
 for (const op of ['updateOne', 'updateMany', 'replaceOne', 'deleteOne', 'deleteMany', 'findOneAndUpdate', 'findOneAndDelete', 'findOneAndReplace', 'bulkWrite']) schema.pre(op, immutable);
 schema.pre('deleteOne', { document: true, query: false }, immutable);

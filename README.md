@@ -1,6 +1,6 @@
 # Transaction Integrity & Fraud Intelligence Platform
 
-An educational Node.js/Express/Mongoose banking API using fictional data only. This milestone implements authentication and account authorization, atomic idempotent transfers with a paired ledger, and read-only administrative reconciliation. Frontend, fraud models and deployment remain deferred.
+An educational Node.js/Express/Mongoose banking API using fictional data only. Implemented foundations include authentication, atomic idempotent transfers with a paired ledger and read-only reconciliation. The approved backend continuation adds owned history, exact snapshot statements and a financial audit timeline; lifecycle and reversals are being integrated under the same approved plan. Frontend, supporting infrastructure and deployment remain deferred.
 
 ## Run the verified tests first
 
@@ -30,7 +30,7 @@ Startup validates configuration and awaits database/index readiness before expos
 
 ## API and architecture
 
-See [API contract](docs/api.md), [database invariants](docs/database.md), [security boundaries](docs/security.md), [dependency remediation](docs/security-advisories.md), [reconciliation](docs/reconciliation.md), and [verification evidence](docs/verification/2026-12-05-integrity-foundation.md). The [learning guide](toLearn.md) explains implementation choices and interview topics. [HANDOVER.md](HANDOVER.md) records the precise continuation point; [ROADMAP.md](ROADMAP.md) distinguishes completed and proposed work.
+See [API contract](docs/api.md), [history/statements](docs/history.md), [architecture](docs/architecture.md), [database invariants](docs/database.md), [security boundaries](docs/security.md), [dependency remediation](docs/security-advisories.md), [reconciliation](docs/reconciliation.md), and [current verification](docs/verification/2026-12-05-milestones-4-11.md). The [learning guide](toLearn.md) explains implementation choices and interview topics. [Contribution investigation](docs/github-contributions.md) verifies author association and the existing merge. [HANDOVER.md](HANDOVER.md) records the precise continuation point; [ROADMAP.md](ROADMAP.md) distinguishes completed and proposed work.
 
 ```mermaid
 flowchart LR

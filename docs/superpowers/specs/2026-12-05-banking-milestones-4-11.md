@@ -1,6 +1,6 @@
 # Banking evolution: Milestones 4–11
 
-**Date:** 2026-12-05 (Asia/Kolkata). **Status:** Proposed completed design specification; awaiting user approval. No new milestone implementation or implementation plan is approved by this document alone.
+**Date:** 2026-12-05 (Asia/Kolkata). **Status:** Sections 1–5 and the combined implementation plan explicitly approved by the user 2026-12-05; implementation in progress. All design/plan gates for Features 4–6 are satisfied. Sections 6–10 remain future proposals outside current implementation scope.
 
 **Current-session scope amendment:** The latest request narrows active implementation to Features 4, 5 and 6 only. Sections 1–5 and the shared financial/verification safeguards are the design submitted for current approval. Sections 6–10 (frontend, performance, Redis, containers and CI) remain future proposals and must not be implemented in this session. Initial administrative scope includes audit/history reads and account-by-ID management; broad customer-directory interfaces are deferred. Reuse this specification rather than creating a duplicate three-feature design. The latest request explicitly asks for specifications and plans for all three features together, so [the combined implementation plan](../plans/2026-12-05-history-lifecycle-reversals.md) is drafted for one joint approval before any production change.
 

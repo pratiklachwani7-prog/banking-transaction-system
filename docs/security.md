@@ -21,3 +21,9 @@ Authentication and issuance no longer send email. Notifications and reliable del
 Deploy only after separate operational hardening: TLS, secret management and rotation, login/registration rate limiting, abuse controls, monitoring, backup/restore rehearsal and database least-privilege roles. Current JWTs are bearer credentials; theft permits access until expiry or revocation. Revocation is checked at request admission; an already-authorized in-flight request is not cancelled by logout. MFA, password reset, account recovery and server-managed refresh sessions are deferred. Ledger application hooks protect supported Mongoose paths; raw privileged database access must be controlled operationally.
 
 Dependency advisory applicability and remediation are recorded in [security-advisories.md](security-advisories.md).
+
+## Financial history and audit
+
+Owned history rechecks ownership on each request. Detail access requires ownership of either participating account and validates paired evidence in a snapshot. Customer projections exclude actor documents, keys/fingerprints and private audit reasons. Cursor signatures use a purpose-separated HMAC key, constant-time comparison, bounded decoding and caller/account/filter binding; they never replace authorization. Statements cap complete relevant opening/movement history and reject incompatible evidence. CSV uses quoted controlled fields and formula-prefix defense. Financial reads disable caching.
+
+Only persisted system users can read administrative monitoring/audit routes. Audit events reject application updates/deletes/replacements/bulk mutations; event creation shares the financial session and unique event identity. A privileged coordinated database rewrite can bypass these safeguards, so this is consistency evidence rather than cryptographic nonrepudiation. [GitHub investigation](github-contributions.md) confirms account association without exposing tokens or changing identity/configuration.

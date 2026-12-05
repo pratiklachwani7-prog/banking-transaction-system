@@ -60,3 +60,18 @@ Amounts must be JSON numbers representing positive safe integer paise, at most `
 | `RETRY_SAME_KEY` | 503 | Retry identical payload and key; do not create a new key |
 
 Unexpected errors return a sanitized 500. A lost HTTP response can occur after commit: reuse the original key. Email is excluded from transaction retry callbacks and request success; reliable notifications remain deferred. There is no debit-only cash withdrawal endpoint; the concurrency demonstration withdraws from one ordinary account by transferring to another fictional account.
+
+## Owned history, statements and administrative audit
+
+History/statements are implemented in the approved continuation; see [history contract](history.md) for parameters, cursor examples, caps and query-plan evidence.
+
+| Method/path | Access | Result |
+| --- | --- | --- |
+| GET `/accounts/:accountId/transactions` | Account owner | `{transactions,nextCursor}`; signed caller/account/filter-bound pagination |
+| GET `/transactions/:transactionId` | Either participating owner | Safe transaction and validated paired ledger references |
+| GET `/accounts/:accountId/transactions/summary` | Owner | Exact integer-string opening/credits/debits/closing |
+| GET `/accounts/:accountId/transactions/statement` | Owner | Snapshot JSON or CSV (`format=csv`) |
+| GET `/admin/transactions` | Persisted system role | Bounded safe monitoring |
+| GET `/admin/audit-events` | Persisted system role | Bounded append-only event timeline; private reasons admin-only |
+
+Filters: `direction`, `operation`, immutable `status=COMPLETED`, `start` inclusive / `end` exclusive UTC ISO timestamps, exact `transactionId`, `limit` (1–100, default25) and `cursor`. Reversal information is derived once that feature is integrated; originals remain COMPLETED. Unknown/query-object fields and malformed bounds return400. Foreign resources return404. Cursor corruption/context reuse returns400 `INVALID_CURSOR`; statement cap returns503 `HISTORY_LIMIT_EXCEEDED`; broken/legacy evidence returns409 `INCOMPATIBLE_DATA`. Protected history responses use `Cache-Control: no-store`. No cursor promises a persistent cross-request snapshot.

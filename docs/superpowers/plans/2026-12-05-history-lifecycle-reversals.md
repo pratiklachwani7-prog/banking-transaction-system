@@ -1,6 +1,6 @@
 # Implementation plan: history, lifecycle and compensating reversals
 
-**Date:** 2026-12-05. **Status:** Proposed completed plan, awaiting joint user approval with the narrowed design. **Design:** [existing specification, sections 1–5](../specs/2026-12-05-banking-milestones-4-11.md). **Active scope:** Features 4–6 only; no frontend/Redis/queue/Docker/CI/deployment or legacy migration.
+**Date:** 2026-12-05. **Status:** Explicitly approved by the user 2026-12-05 together with specification sections 1–5; implementation in progress. All design/plan gates for Features 4–6 are satisfied. **Design:** [existing specification, sections 1–5](../specs/2026-12-05-banking-milestones-4-11.md). **Active scope:** Features 4–6 only; no frontend/Redis/queue/Docker/CI/deployment or legacy migration.
 
 The latest user request explicitly asks to prepare specifications and implementation plans for all three features together and consolidate required approval. This authorizes drafting this combined plan before joint review; execution still requires explicit approval. Foundation design/plan approvals remain satisfied. No feature implementation is counted by creating this document.
 
