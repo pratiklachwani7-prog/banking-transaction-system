@@ -1,5 +1,23 @@
 # Banking integrity learning guide
 
+## Extended-session learning status — Milestones 4–11
+
+The new [eight-milestone design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) introduces the topics below. Their implementation is **pending specification approval**. Reading or AI implementation never establishes personal mastery. Use these learning states independently: introduced; implemented in project (only after verified code exists); requires further study; requires practical revision; interview-ready only after personal verification.
+
+| Topic group | Current project/learning status | Initial mechanism to study |
+| --- | --- | --- |
+| Keyset pagination, compound indexes, historical statements | Introduced in design; requires further study | Sort by timestamp + unique ID; bind cursor to filters; compute opening/movement/closing values exactly |
+| Append-only administrative audit | Introduced in design; requires further study | Commit an immutable audit event in the same database transaction as the business change |
+| State machines and optimistic versions | Introduced in design; requires further study | Allowlisted transitions + expected revision prevent stale state changes |
+| Compensation versus database rollback/refund | Introduced in design; requires further study | A new inverse payment preserves the committed original; pre-commit rollback creates no payment |
+| React/TypeScript, accessible forms, E2E | Introduced in design; requires practical study | A typed same-origin client consumes real APIs; backend permissions remain authoritative |
+| Throughput, latency percentiles, profiling/query plans | Introduced in design; measurements pending | Measure the same isolated workload before/after an evidence-driven change |
+| Redis, BullMQ, outbox, leases, idempotent consumers | Introduced in design; runtime/implementation pending | Durable Mongo event intent bridges publication gaps; delivery can repeat, financial effects cannot |
+| Images, containers, replica-set-aware Compose | Introduced in design; Docker unavailable locally | Build/runtime separation, health, volumes and networking need actual container verification |
+| CI, continuous delivery, controlled release permissions | Introduced in design; workflow unimplemented | Automated test/build gates differ from package publication and deployment |
+
+Implementation-specific prerequisites, commands, source functions, mistakes, exercises, verification results and interview questions will be added as each feature is actually implemented; they are not fabricated at the design stage. Official starter resources are linked in the consolidated specification. The foundation topics below describe existing verified code and still require the student's own study/revision.
+
 This guide explains concepts introduced in the backend integrity milestone. All examples use fictional INR accounts. Study both the mechanisms and their limits. Actual execution results belong in verification documentation; inclusion here does not claim personal mastery or production readiness.
 
 ## 1. ACID and financial transactions

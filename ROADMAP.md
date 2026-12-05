@@ -10,20 +10,29 @@
 
 Commit/push evidence is maintained in `HANDOVER.md` and the dated verification report. These are backend capabilities; no frontend or production deployment is complete.
 
-## Proposed next three major features
+## Extended session: next eight milestones
 
-1. **Owned transaction history and audit timeline:** paginated, authorized financial history with stable ordering and useful filters; build on immutable transaction and ledger identities.
-2. **Secure account lifecycle:** authorized freeze/unfreeze/closure rules, concurrency with transfers, immutable lifecycle audit events and nonzero-balance closure protection.
-3. **Compensating transaction reversals:** explicitly authorized reversal requests, immutable offsetting journal entries, duplicate-reversal prevention, recipient-funds policy and reconciliation acceptance.
+The user has authorized the following scope while explicitly preserving the completed-specification and implementation-plan gates. A [consolidated eight-milestone specification](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) is ready for one approval review. No new milestone is implemented or counted complete yet.
 
-Each proposal needs a bounded design, acceptance criteria and an implementation plan before production changes. A usable frontend can follow the stable backend contracts; its precise scope remains unapproved.
+| Milestone | Capability | Current status |
+| --- | --- | --- |
+| 4 | Owned transaction history, summaries/statements and audit timeline | Proposed; specification approval pending |
+| 5 | Audited account lifecycle and settings | Proposed; depends on audit foundation |
+| 6 | Full compensating ordinary-transfer reversals | Proposed; depends on lifecycle/audit/history |
+| 7 | Integrated React/TypeScript customer and administrative frontend | Proposed; no frontend created yet |
+| 8 | Isolated baseline/load measurement and evidenced optimization | Proposed; no new benchmark measurements yet |
+| 9 | Redis abuse limits, transactional outbox and one background queue | Proposed; real Redis verification requires runtime availability |
+| 10 | Replica-set-aware Docker/Compose development environment | Proposed; local Docker currently unavailable |
+| 11 | GitHub Actions CI and controlled continuous delivery | Proposed; workflow execution/publication permissions unverified |
+
+Current checkpoint: **0/8 new milestones complete**. After specification approval, prepare and approve the derived implementation plans as required; then continuous implementation proceeds through all milestones and independent work despite optional infrastructure/PR limitations. See `HANDOVER.md` for the exact approval request and continuation point.
 
 ## Deferred operational and long-term work
 
 - Legacy unit/index inventory, verified backups/restoration and separately approved migration; never automatic conversion.
 - TLS/secrets, login/registration rate limiting, abuse controls, database least privilege, monitoring and recovery rehearsal before an Internet-facing deployment.
-- Durable notification outbox, retention policy and incremental/background reconciliation beyond the educational scan cap.
+- Retention policy and incremental/background reconciliation beyond the educational scan cap. The notification outbox is now proposed in Milestone 9; it is not yet implemented.
 - Multi-node failover, performance/load targets and deployment evidence.
-- Fraud intelligence only after trustworthy transaction data and evaluation criteria. Redis, microservices, Docker, Kubernetes and paid infrastructure only when a concrete need justifies them.
+- Fraud intelligence only after trustworthy transaction data and evaluation criteria. Kubernetes, multiple backend replicas/load balancing/autoscaling, Prometheus/Grafana/central logs/tracing, cloud/IaC and fraud-model evaluation/deployment/MLOps follow successful current milestone verification. Redis and Docker are now explicitly scoped above; microservices and paid infrastructure remain unjustified/unapproved.
 
 No target dates, production-readiness or availability claims are set.

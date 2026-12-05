@@ -1,5 +1,15 @@
 # Handover — 2026-12-05
 
+## Extended session: Milestones 4–11 — specification approval pending
+
+The new extended-development request authorizes Milestones 4–11 but explicitly preserves mandatory completed-specification/plan approval. The completed [consolidated design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) covers all eight scopes, dependencies, API/data/security decisions, acceptance tests and runtime limitations. It is **proposed, not approved**. One consolidated asynchronous approval request has been presented; no response has been received at this checkpoint. No new production code, dependencies, functional tests, implementation plans, services or credentials have been changed.
+
+Current working branch: `feat/banking-milestones-4-11`, derived from the published `7beadb4`. Fresh regression baseline: **43 passed, 0 failed/skipped**, **66.74 seconds**; syntax **31 files**; fresh full and production audits **0 vulnerabilities**. This verifies the existing foundation, not completion of new milestones. See [extended-session report](docs/verification/2026-12-05-milestones-4-11.md).
+
+Read-only readiness checks: Docker/Redis/k6 binaries are absent, Docker Desktop is not installed at standard locations, and WSL has no distribution. GitHub Actions run listing works (0 runs); Actions policy endpoints return 403. These limit later runtime evidence, not independent implementation after approval. No attempt was made to change OS virtualization, install services, alter token scopes or access an existing database.
+
+**Exact continuation:** obtain approval of the completed consolidated specification under `AGENTS.md` agreement 3. The pending question also allows the user to confirm advance approval for implementation plans derived within that specification; otherwise prepare plans after specification approval and present them for required plan review. Then start Milestone 4 with failing owned-history tests and proceed through all eight milestones without repeating satisfied approvals. All Milestones 4–11 remain proposed, **0/8 newly complete**. The foundation implementation/publication history below remains valid.
+
 ## Implemented and verified
 
 Three major backend features are implemented: (1) secure authentication/account authorization, (2) atomic idempotent fictional transfers/issuance with a paired ledger, and (3) system-only read-only reconciliation. The approved integer `amountPaise`, stored balance, paired-ledger and designated-system-account decisions were retained. Frontend was explicitly excluded by the approved scope.
@@ -32,4 +42,4 @@ All three requested features are implemented, tested, reviewed, documented, comm
 
 Draft pull-request creation was attempted but GitHub rejected `createPullRequest`: `Resource not accessible by personal access token`. No PR was created and nothing was merged. Push access works; PR creation/branch-protection read access do not. The branch remains available for manual review: `https://github.com/pratiklachwani7-prog/banking-transaction-system/compare/main...feat/integrity-foundation`. The requested push requirement is satisfied; optional draft PR creation needs broader GitHub permission or manual action.
 
-Exact continuation point: the requested three-feature target is complete. If requested, create the draft PR with a suitably scoped GitHub session, or begin a separately approved design/plan for owned transaction history, account freeze/closure lifecycle, or immutable compensating reversals. No additional feature implementation is currently approved. Legacy migration, frontend, production rate limiting, backup/restore rehearsal, multi-node resilience and deployment remain deferred.
+The earlier three-feature target is complete. The new Milestones 4–11 request supersedes the previous next-feature scope; its completed-specification approval checkpoint is recorded above. No merge or deployment has occurred, and legacy migration still requires separate explicit authorization.
