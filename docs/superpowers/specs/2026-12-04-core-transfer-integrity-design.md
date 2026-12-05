@@ -1,6 +1,6 @@
 # Core Transfer Integrity Design
 
-**Status:** Proposed for review, not implemented. **Date:** 2026-12-04.
+**Status:** Approved 2026-12-05; implemented and verified 2026-12-05. **Date:** 2026-12-04. See `docs/verification/2026-12-05-integrity-foundation.md` for acceptance evidence and limitations; proposal sections below preserve the approved decision record.
 
 ## Objective and scope
 
@@ -48,3 +48,16 @@ Existing data and its units are unverified. Do not reinterpret or modify it auto
 ## Risks and unresolved decisions
 
 Existing data volume, currency units, test deployment availability, system funding policy and client compatibility are unknown. Stored balances introduce reconciliation risk; test and document recovery procedures. A single-node local replica set supports functional tests but does not demonstrate high availability. Review the proposed API breaking change and funding policy before implementation planning.
+
+## Review proposal — 2026-12-05
+
+Select two dependent functional features: (1) secure authentication and account authorization, including owned-account access and safe session handling; (2) atomic, idempotent transfers with paired ledger entries and reconciliation. Feature 2 depends on Feature 1, a transaction-capable isolated test database, and a reliable funding mechanism. Both require unit and integration tests; the transfer feature additionally requires concurrency and failure-injection tests described above.
+
+Recommended decisions for approval:
+
+1. Introduce `amountPaise` as a positive integer API field, with no silent interpretation of the existing `amount` field. This is a breaking contract change; document it and reject old requests clearly.
+2. Use stored integer account balances and paired ledger entries for new-format data. Fail closed when legacy data is detected; do not migrate or delete any existing data. Design migration separately after inventory, backup and explicit authorization.
+3. Use a system-only initial funding operation with an explicitly identified system account allowed to go negative solely for simulated issuance, subject to paired ledger entries, validation and idempotency. Ordinary accounts cannot go negative.
+4. Return a non-disclosing 404 for an inaccessible sender account. Use separate request and response examples in the eventual API contract.
+
+The user approved these decisions on 2026-12-05. Before execution, confirm how to identify an isolated test database safely and establish a transaction-capable local deployment. Existing database contents and client dependencies remain unverified. No legacy migration or deletion is authorized.
