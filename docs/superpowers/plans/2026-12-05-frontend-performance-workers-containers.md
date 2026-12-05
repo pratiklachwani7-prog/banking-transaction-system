@@ -1,6 +1,6 @@
 # Implementation plan: frontend, measurements, workers and containers
 
-**Date:** 2026-12-05. **Status:** Completed proposed implementation plan; **awaiting consolidated user approval**, not approved for execution. **Design:** reuse [existing specification, sections 6–9](../specs/2026-12-05-banking-milestones-4-11.md) for Milestones 7–10. No duplicate design specification is created.
+**Date:** 2026-12-05. **Status:** Explicitly approved by the user via the consolidated approval prompt on2026-12-05, together with specification sections6–9; implementation in progress. No repeat design/plan gate remains for Milestones7–10. **Design:** reuse [existing specification, sections 6–9](../specs/2026-12-05-banking-milestones-4-11.md). No duplicate design is created. CI/deployment and administrator/restart host changes remain excluded.
 
 The latest continuation request reaffirms Features 4–6 approval and extends the target through Milestone 10. It preserves mandatory completed-specification/plan review and asks to consolidate approvals. This document is the concrete plan for one review of Milestones 7–10; no implementation may begin merely because it exists. **Milestone 11, CI workflows, registry publication, cloud provisioning, deployment, paid infrastructure and OS-administrator changes are excluded.** Features 4–6 proceed independently under their existing approval.
 

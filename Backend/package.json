@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.js",
     "test:unit": "node --test test/auth.test.js test/startup.test.js",
-    "test:integration": "node --test --test-concurrency=1 test/database.test.js test/auth.integration.test.js test/bootstrap.test.js test/transactions.test.js test/reconciliation.test.js test/audit.test.js test/history.test.js test/accounts.lifecycle.test.js",
+    "test:integration": "node --test --test-concurrency=1 test/database.test.js test/auth.integration.test.js test/bootstrap.test.js test/transactions.test.js test/reconciliation.test.js test/audit.test.js test/history.test.js test/accounts.lifecycle.test.js test/reversals.test.js test/reversal-reconciliation.test.js",
     "check": "node scripts/check-syntax.js",
     "bootstrap:fictional": "node scripts/bootstrap-fictional.js",
     "dev": "npx nodemon server.js",

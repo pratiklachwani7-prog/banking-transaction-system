@@ -91,3 +91,9 @@ See [lifecycle rules and examples](lifecycle.md). Existing create/list/balance r
 Commands return200 with `{account:{accountId,status,revision,nickname?},eventId,replayed}`. Account state is ACTIVE/FROZEN/CLOSED. Only a system operator freezes/unfreezes; CLOSED is terminal. No SUSPENDED state is implemented because it adds no distinct rule. Settings allow a 1–80-character nickname with no controls; no financial/role/owner overrides. A truly absent revision on older version-2 data is initial0; malformed revisions fail closed.
 
 Identical committed commands replay before current state/revision checks, even after later valid changes. Reusing the same actor/operation/key with changed account/payload returns409 `IDEMPOTENCY_CONFLICT`; stale revisions409 `STALE_REVISION`; invalid transitions409 `INVALID_TRANSITION`; nonzero closure409 `NONZERO_BALANCE`; revision exhaustion409 `REVISION_LIMIT`; system-account commands403 `PROTECTED_SYSTEM_ACCOUNT`. Invalid inputs400 and inaccessible ordinary accounts404. Audit command and conditional account update commit together; lifecycle/transfer writes serialize through the shared account document.
+
+## Full compensating reversals
+
+System-only `POST /transactions/:transactionId/reversals` accepts `{idempotencyKey,reason}` only. It derives inverse accounts/amount from an eligible ordinary completed transfer; both accounts must be active/ordinary, with enough original-recipient funds. New201/replay200 returns `{transaction,replayed}`. Original status/history remain immutable; history exposes reversalOf, derived reversalStatus and reversalTransactionId; private reason is audit-only.
+
+Unsupported originals409 REVERSAL_NOT_ELIGIBLE; another key for an already reversed original409 ALREADY_REVERSED; corrupt original evidence409 INCOMPATIBLE_DATA; insufficient funds/status/bounds use existing409 codes. No partial refunds/system-issuance reversals. See [policy/recovery](reversals.md).

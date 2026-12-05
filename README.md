@@ -1,6 +1,6 @@
 # Transaction Integrity & Fraud Intelligence Platform
 
-An educational Node.js/Express/Mongoose banking API using fictional data only. Verified capabilities include authentication, atomic idempotent transfers with a paired ledger, read-only reconciliation, owned history/statements and immutable financial audit. Secure audited account lifecycle is implemented and being published; compensating reversals follow under the approved plan. The new target extends through frontend, measured performance, justified asynchronous work and Docker; those later designs/plans still require approval and actual runtime evidence. CI/deployment remain outside this session.
+An educational banking simulation using fictional data only. The backend includes authentication, atomic idempotent integer-paise transfers, paired immutable ledger, reconciliation, owned history/exact statements, financial audit, secure account lifecycle and full compensating reversals. Frontend, measured performance, asynchronous work and Docker are approved and in progress through Milestone10; their verification status is recorded separately. CI/deployment remain outside this session.
 
 ## Run the verified tests first
 

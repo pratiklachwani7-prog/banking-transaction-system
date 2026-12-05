@@ -19,7 +19,25 @@ flowchart LR
   Recon --> DB
 ```
 
-History/audit are verified/pushed; lifecycle is implemented with acceptance evidence and staged publication in progress. Reversals remain in progress until their own verification report. Frontend/infrastructure are newly authorized through Milestone10 but require their remaining completed design/plan gates and runtime evidence; no CI/deployment is included.
+History/audit and lifecycle are verified/pushed. Full compensating reversal implementation passed the staged89-test complete suite and is being published. Milestones7–10 design/plan approval is explicitly satisfied; frontend/performance/workers/container work is in progress and still requires its own actual acceptance evidence. No CI/deployment is included.
+
+## Compensating recovery
+
+```mermaid
+sequenceDiagram
+  participant O as Persisted system operator
+  participant S as Financial command service
+  participant M as MongoDB session
+  O->>S: originalId + reason + stable key
+  S->>M: authorize + prior-key replay lookup
+  S->>M: validate immutable original and exact pair
+  S->>M: unique reversal claim + conditional inverse balances
+  S->>M: inverse DEBIT/CREDIT + system audit
+  S->>M: commit all or abort all
+  S-->>O: same committed compensation identity
+```
+
+Original status/history are never rewritten. Only full ordinary transfers qualify, accounts must remain active, and the original recipient must have enough funds. The original-reference partial unique index admits one reversal. Reconciliation uses exact lineage and authorizing audit in the same snapshot, retaining the ordinary transfer ownership rule separately. This is business compensation, not deletion or a distributed saga. See [reversal policy](reversals.md).
 
 ## Lifecycle state and command concurrency
 

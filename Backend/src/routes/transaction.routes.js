@@ -18,6 +18,7 @@ transactionRoutes.post("/" , authMiddleware.authMiddleware , transactionControll
  */
 
 transactionRoutes.post( "/system/initial-funds" , authMiddleware.authSystemUserMiddleware ,transactionController.createInitialFundsTransaction ) ;
+transactionRoutes.post('/:transactionId/reversals',authMiddleware.authSystemUserMiddleware,transactionController.reverseTransaction);
 
 
 

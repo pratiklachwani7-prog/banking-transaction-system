@@ -2,17 +2,21 @@ const mongoose = require('mongoose');
 const accounts = require('../models/account.model');
 const transactions = require('../models/transaction.model');
 const ledger = require('../models/ledger.model');
+const audits = require('../models/audit.model');
 const { MAX_AMOUNT_PAISE } = require('./transaction.service');
 
 const DEFAULT_LIMIT = 10000;
 const id = value => value == null ? null : String(value);
 const money = value => Number.isSafeInteger(value) && value > 0 && value <= MAX_AMOUNT_PAISE;
 
-function analyze(accountRows, transactionRows, ledgerRows) {
+function analyze(accountRows, transactionRows, ledgerRows, auditRows = []) {
   const issues = [];
   const add = (code, details) => issues.push({ code, ...details });
   const byAccount = new Map(accountRows.map(row => [id(row._id), row]));
   const byTransaction = new Map(transactionRows.map(row => [id(row._id), row]));
+  const byAudit = new Map(auditRows.map(row => [id(row._id), row]));
+  const reversalCounts = new Map();
+  for (const row of transactionRows) if (row.operation === 'reversal') reversalCounts.set(id(row.reversalOf),(reversalCounts.get(id(row.reversalOf)) || 0)+1);
   const pairs = new Map();
   const balances = new Map();
   let debit = 0n, credit = 0n;
@@ -49,11 +53,27 @@ function analyze(accountRows, transactionRows, ledgerRows) {
     if (!from) add('MISSING_ACCOUNT', { collection: 'transactions', recordId: transactionId, accountId: fromId });
     if (!to) add('MISSING_ACCOUNT', { collection: 'transactions', recordId: transactionId, accountId: toId });
     if (row.formatVersion !== 2 || !money(row.amountPaise) || row.currency !== 'INR' || row.status !== 'COMPLETED' || fromId === toId ||
-        !['transfer', 'funding'].includes(row.operation) ||
-        !row.actor || (from && id(from.user) !== id(row.actor)) ||
+        !['transfer', 'funding', 'reversal'].includes(row.operation) ||
+        !row.actor || (row.operation !== 'reversal' && from && id(from.user) !== id(row.actor)) ||
         (from && from.kind !== (row.operation === 'funding' ? 'system' : 'ordinary')) || (to && to.kind !== 'ordinary')) {
       add('INVALID_TRANSACTION', { transactionId });
     }
+    if (row.operation === 'reversal') {
+      const original = byTransaction.get(id(row.reversalOf));
+      if (!original || original.formatVersion !== 2 || original.operation !== 'transfer' || original.status !== 'COMPLETED'
+        || !money(original.amountPaise) || original.currency !== 'INR' || original.reversalOf
+        || id(original.fromAccount) !== toId || id(original.toAccount) !== fromId
+        || original.amountPaise !== row.amountPaise || reversalCounts.get(id(row.reversalOf)) !== 1) {
+        add('INVALID_REVERSAL',{transactionId,originalTransactionId:id(row.reversalOf)});
+      }
+      const evidence = byAudit.get(id(row.authorizationAudit));
+      if (!evidence || evidence.eventType !== 'TRANSACTION_REVERSED' || evidence.actorRole !== 'system'
+        || id(evidence.actor) !== id(row.actor) || evidence.subjectType !== 'transaction'
+        || id(evidence.subjectId) !== transactionId || id(evidence.transaction) !== transactionId
+        || evidence.eventKey !== `financial:${transactionId}`) {
+        add('INVALID_REVERSAL_AUTHORIZATION',{transactionId,auditId:id(row.authorizationAudit)});
+      }
+    } else if (row.reversalOf || row.authorizationAudit) add('INVALID_TRANSACTION',{transactionId});
     const entries = pairs.get(transactionId) || [];
     const matches = (entry, type, accountId) => entry.formatVersion === 2 && entry.type === type &&
       id(entry.account) === accountId && entry.amountPaise === row.amountPaise && entry.currency === 'INR';
@@ -80,8 +100,9 @@ function analyze(accountRows, transactionRows, ledgerRows) {
   };
 }
 
-async function reconcile({ limit = DEFAULT_LIMIT } = {}) {
+async function reconcile({ limit = DEFAULT_LIMIT, auditLimit = limit } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50000) throw new RangeError('Invalid reconciliation limit');
+  if (!Number.isSafeInteger(auditLimit) || auditLimit < 1 || auditLimit > 50000) throw new RangeError('Invalid audit evidence limit');
   const session = await mongoose.startSession();
   try {
     return await session.withTransaction(async () => {
@@ -96,8 +117,12 @@ async function reconcile({ limit = DEFAULT_LIMIT } = {}) {
         }
         rows.push(result);
       }
-      return analyze(...rows);
-    }, { readConcern: { level: 'snapshot' }, readPreference: 'primary', maxCommitTimeMS: 10000 });
+      const auditIds = [...new Map(rows[1].filter(row=>row.operation==='reversal' && row.authorizationAudit instanceof mongoose.Types.ObjectId).map(row=>[String(row.authorizationAudit),row.authorizationAudit])).values()];
+      if (auditIds.length > auditLimit) throw Object.assign(new Error('Reconciliation audit evidence limit exceeded'),{status:503,code:'RECONCILIATION_LIMIT_EXCEEDED'});
+      const evidence = auditIds.length ? await audits.collection.find({_id:{$in:auditIds}},{session,maxTimeMS:10000}).limit(auditLimit+1).toArray() : [];
+      if (evidence.length > auditLimit) throw Object.assign(new Error('Reconciliation audit evidence limit exceeded'),{status:503,code:'RECONCILIATION_LIMIT_EXCEEDED'});
+      return analyze(...rows,evidence);
+    }, { readConcern: { level: 'snapshot' }, readPreference: 'primary', maxCommitTimeMS: 10000, timeoutMS:30000 });
   } finally { await session.endSession(); }
 }
 module.exports = { reconcile };

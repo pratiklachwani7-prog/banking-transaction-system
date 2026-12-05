@@ -57,6 +57,8 @@ The service validates references; MongoDB ObjectId fields do not establish relat
 
 New funding/transfers add `TRANSACTION_COMMITTED` evidence inside the same session. A retry does not append another event; a failure after event insertion rolls back all effects. Events are prospective, not backfilled. Snapshot transaction detail/statements validate matching journal pairs and use exact integer aggregation. See [architecture decisions](architecture.md) and [history](history.md).
 
+Reversals add immutable operation/lineage/authorizationAudit fields. Reversal-only partial unique original-reference index prevents duplicate compensation while excluding ordinary records without reversalOf. Original transaction/journal are unchanged. Matching TRANSACTION_REVERSED system evidence commits with the inverse pair. Reconciliation reads required audit references in the same bounded snapshot and verifies lineage rather than applying ordinary source-owner authorization to this administrative exception. Missing current operator records do not rewrite history.
+
 ## Legacy data and migration
 
 Financial fields lack defaults that could disguise legacy documents on read. Financial operations reject incompatible format markers instead of interpreting old `amount` values as paise. Account reads reject incompatible records; reconciliation reports them explicitly.

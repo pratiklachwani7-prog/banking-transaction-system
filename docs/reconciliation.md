@@ -33,9 +33,13 @@ The example illustrates the response shape, not a complete report for that datas
 | `LEDGER_PAIR_MISMATCH` | A transaction does not have exactly one matching sender debit and recipient credit. |
 | `ACCOUNT_BALANCE_MISMATCH` | Stored account balance differs from signed journal history. |
 | `GLOBAL_LEDGER_IMBALANCE` | Valid debit and credit journal totals differ. |
+| `INVALID_REVERSAL` | Missing/ineligible original, wrong inverse amount/accounts or multiple compensation. |
+| `INVALID_REVERSAL_AUTHORIZATION` | Missing/mismatched linked immutable system audit evidence. |
 
 The endpoint uses one MongoDB snapshot with sequential reads, query time limits and a cap of 10,000 records per collection. It returns 503 with `RECONCILIATION_LIMIT_EXCEEDED` if that cap is exceeded. There is no client-controlled limit parameter and no partial healthy result. Tests can inject a lower internal limit to verify this boundary. A larger deployment needs a separately designed incremental or background reconciliation flow.
 
 No records are corrected, migrated or deleted. Investigate discrepancies and preserve evidence; a future repair process requires separate review. Internally consistent coordinated tampering can evade reconciliation. Restrict database privileges and protect backups independently.
+
+Reversal authorization is read inside the same snapshot as financial records through bounded ObjectId-indexed lookup; internal evidence-cap overflow returns503 RECONCILIATION_LIMIT_EXCEEDED. Ordinary ownership validation is unchanged; the exception requires exact lineage and commit-time system evidence. Deleted/role-changed operators do not invalidate history. Added tests corrupt lineage/audit fields, interleave audit mutation and exercise the cap.
 
 Implementation: `Backend/src/services/reconciliation.service.js`; API boundary: `Backend/src/routes/reconciliation.routes.js`; reproducible tests: `Backend/test/reconciliation.test.js`.
