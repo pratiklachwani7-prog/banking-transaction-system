@@ -28,7 +28,21 @@ Copy `Backend/.env.example` to `.env`, set a cryptographically random JWT secret
 
 Startup validates configuration and awaits database/index readiness before exposing port 3000. Public registration cannot grant system privileges. Public account creation always creates a zero-balance ordinary INR account. No automatic migration or repair is available; incompatible legacy records or old global idempotency indexes block financial writes.
 
-## API and architecture
+## Local frontend
+
+The React/TypeScript client is in `Frontend/`. Use Node26 (verified26.13.0; frontend toolchain supports22.13/24/26+), start the backend against your **new fictional replica-set database** as described above, and set `APP_ORIGIN=http://127.0.0.1:5173` in the private backend environment. Then:
+
+```powershell
+cd Frontend
+rtk npm ci --ignore-scripts
+rtk npm run dev
+```
+
+Open `http://127.0.0.1:5173`. Relative `/api` traffic proxies to backend `127.0.0.1:3000`; browser auth uses HttpOnly cookies, with no bearer-token storage. Ordinary users register normally. The trusted fictional issuer logs in through the same form after explicit bootstrap; no issuer credentials are built into the frontend. See [frontend workflows/testing](docs/frontend.md).
+
+Frontend checks: `rtk npm test`, `rtk npm run lint`, `rtk npm run typecheck`, `rtk npm run format:check`, `rtk npm run build`, `rtk npm run test:e2e`. Browser tests start an owned disposable replica set and a built same-origin application on4173, generate an ephemeral test password in memory and use installed Edge. Never substitute the developer database. Screenshots under `Frontend/artifacts/` are generated/ignored, not hardcoded financial data.
+
+## API and architecture references
 
 See [API contract](docs/api.md), [history/statements](docs/history.md), [architecture](docs/architecture.md), [database invariants](docs/database.md), [security boundaries](docs/security.md), [dependency remediation](docs/security-advisories.md), [reconciliation](docs/reconciliation.md), and [current verification](docs/verification/2026-12-05-milestones-4-11.md). The [learning guide](toLearn.md) explains implementation choices and interview topics. [Contribution investigation](docs/github-contributions.md) verifies author association and the existing merge. [HANDOVER.md](HANDOVER.md) records the precise continuation point; [ROADMAP.md](ROADMAP.md) distinguishes completed and proposed work.
 
@@ -46,4 +60,4 @@ flowchart LR
   Pair --> Recon
 ```
 
-This is backend functional verification, not a production-readiness claim. Single-node tests do not verify high availability. Authentication abuse controls, deployment TLS/secrets, backup/restore, operational database permissions, frontend, notifications and separately approved legacy migration remain future work.
+This is fictional local functional verification, not production readiness or high availability. Shared abuse controls/notification workers and containers are being integrated; deployment TLS/secrets, backup/restore, operational database permissions and separately approved legacy migration remain future work. Milestone11/CI/deployment is excluded.

@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser") ;
 const app = express() ;
 
 app.disable('x-powered-by');
+app.use('/api',(req,res,next)=>{res.set('Cache-Control','no-store');next();});
 app.use(express.json({ limit: '16kb' })) ;
 app.use(cookieParser()) ;
  

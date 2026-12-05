@@ -97,3 +97,9 @@ Identical committed commands replay before current state/revision checks, even a
 System-only `POST /transactions/:transactionId/reversals` accepts `{idempotencyKey,reason}` only. It derives inverse accounts/amount from an eligible ordinary completed transfer; both accounts must be active/ordinary, with enough original-recipient funds. New201/replay200 returns `{transaction,replayed}`. Original status/history remain immutable; history exposes reversalOf, derived reversalStatus and reversalTransactionId; private reason is audit-only.
 
 Unsupported originals409 REVERSAL_NOT_ELIGIBLE; another key for an already reversed original409 ALREADY_REVERSED; corrupt original evidence409 INCOMPATIBLE_DATA; insufficient funds/status/bounds use existing409 codes. No partial refunds/system-issuance reversals. See [policy/recovery](reversals.md).
+
+## Browser integration
+
+`GET /auth/me` requires the current persisted session and returns sanitized `{user:{_id,name,email,systemUser}}`, never password/token/secret. Deleted/revoked/expired credentials return401. All API responses now carry Cache-Control:no-store. Owned account lists use explicit validated projections and reject incompatible legacy financial data with409 rather than sending ambiguous balances to the dashboard.
+
+System-only `GET /admin/accounts` accepts limit1–100(default25), optional ACTIVE/FROZEN/CLOSED status, and a validated last-ObjectId cursor; it returns `{accounts,nextCursor}` in descending ID order. This transparent cursor is a seek position, not an access token; persisted system authorization applies on every request. Account fields are explicitly projected and malformed finance/revision state fails closed. See [frontend](frontend.md) for same-origin cookie/proxy configuration and actual browser workflows.

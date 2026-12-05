@@ -61,6 +61,10 @@ async function details({ actor, accountId, system = false }) {
   compatible(account);
   return view(account);
 }
+async function listOwned({actor}) {
+  const rows=await Account.find({user:actor._id}).select('_id user status currency formatVersion kind balancePaise revision nickname createdAt').lean();
+  return rows.map(account=>{compatible(account);return view(account);});
+}
 function createLifecycleService({ checkpoint = async () => {} } = {}) {
   return async function execute({ actor, accountId, operation, input }) {
     if (!validId(accountId)) throw fail(400, 'INVALID_REQUEST');
@@ -133,4 +137,4 @@ async function createAccount({ actor }) {
     }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, timeoutMS: 60000 });
   } finally { await session.endSession(); }
 }
-module.exports = { execute: createLifecycleService(), createLifecycleService, createAccount, details };
+module.exports = { execute: createLifecycleService(), createLifecycleService, createAccount, details, listOwned };

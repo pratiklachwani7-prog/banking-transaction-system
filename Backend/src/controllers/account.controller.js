@@ -6,7 +6,7 @@ async function createAccountController(req, res) {
   return res.status(201).json({ account });
 }
 async function getUserAccountsController(req, res) {
-  return res.status(200).json({ accounts: await accounts.find({ user: req.user._id }).lean() });
+  return res.status(200).json({ accounts: await lifecycle.listOwned({actor:req.user}) });
 }
 async function getAccountBalanceController(req, res) {
   if (!mongoose.isObjectIdOrHexString(req.params.accountId)) return res.status(400).json({ message: 'Invalid account ID' });
