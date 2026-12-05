@@ -13,6 +13,14 @@ test('startup waits for database and indexes before exposing HTTP', async () => 
   await start({ env, connect: async () => { order.push('database'); }, initializeModels: async () => { order.push('indexes'); }, listen: async port => { assert.equal(port, 3000); order.push('listen'); } });
   assert.deepEqual(order, ['database', 'indexes', 'listen']);
 });
+test('startup attaches configured abuse protection before listening and closes it if listen fails',async()=>{
+ const order=[],middleware=()=>{},app={locals:{}};
+ const options={env,app,connect:async()=>order.push('database'),initializeModels:async()=>order.push('indexes'),
+  setupAuthRateLimit:async()=>{order.push('limiter');return{middleware,close:async()=>order.push('limiter-close')};},
+  listen:async()=>{assert.equal(app.locals.authRateLimit,middleware);order.push('listen');throw new Error('Synthetic port occupied');}};
+ await assert.rejects(start(options),/Synthetic port occupied/);
+ assert.deepEqual(order,['database','indexes','limiter','listen','limiter-close']);
+});
 test('startup never listens after configuration, connection or index readiness failure', async () => {
   for (const failAt of ['configuration', 'database', 'indexes']) {
     let listening = false;
@@ -23,4 +31,12 @@ test('startup never listens after configuration, connection or index readiness f
     }));
     assert.equal(listening, false);
   }
+});
+
+test('startup never exposes HTTP when configured abuse protection cannot initialize',async()=>{
+ let listening=false;
+ await assert.rejects(start({env,app:{locals:{}},connect:async()=>{},initializeModels:async()=>{},
+  setupAuthRateLimit:async()=>{throw Object.assign(new Error('Configured authentication rate-limit store is unavailable'),{code:'AUTH_RATE_LIMIT_UNAVAILABLE'});},
+  listen:async()=>{listening=true;}}),{code:'AUTH_RATE_LIMIT_UNAVAILABLE'});
+ assert.equal(listening,false);
 });

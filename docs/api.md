@@ -59,7 +59,7 @@ Amounts must be JSON numbers representing positive safe integer paise, at most `
 | `FINANCIAL_INDEXES_NOT_READY` | 503 | Required unique indexes unavailable; do not bypass |
 | `RETRY_SAME_KEY` | 503 | Retry identical payload and key; do not create a new key |
 
-Unexpected errors return a sanitized 500. A lost HTTP response can occur after commit: reuse the original key. Email is excluded from transaction retry callbacks and request success; reliable notifications remain deferred. There is no debit-only cash withdrawal endpoint; the concurrency demonstration withdraws from one ordinary account by transferring to another fictional account.
+Unexpected errors return a sanitized 500. A lost HTTP response can occur after commit: reuse the original key. Email is excluded from transaction retry callbacks and request success; the approved background path provides asynchronous in-app receipts through a Mongo outbox and Redis/BullMQ, with actual integration/runtime status in [workers](workers.md). A receipt delay is not a failed payment. There is no debit-only cash withdrawal endpoint; the concurrency demonstration withdraws from one ordinary account by transferring to another fictional account.
 
 ## Owned history, statements and administrative audit
 
@@ -103,3 +103,17 @@ Unsupported originals409 REVERSAL_NOT_ELIGIBLE; another key for an already rever
 `GET /auth/me` requires the current persisted session and returns sanitized `{user:{_id,name,email,systemUser}}`, never password/token/secret. Deleted/revoked/expired credentials return401. All API responses now carry Cache-Control:no-store. Owned account lists use explicit validated projections and reject incompatible legacy financial data with409 rather than sending ambiguous balances to the dashboard.
 
 System-only `GET /admin/accounts` accepts limit1–100(default25), optional ACTIVE/FROZEN/CLOSED status, and a validated last-ObjectId cursor; it returns `{accounts,nextCursor}` in descending ID order. This transparent cursor is a seek position, not an access token; persisted system authorization applies on every request. Account fields are explicitly projected and malformed finance/revision state fails closed. See [frontend](frontend.md) for same-origin cookie/proxy configuration and actual browser workflows.
+
+## Authentication admission and background receipt contracts
+
+These background routes are mounted in the actual application and both actual-app route tests passed. Startup initializes the outbox/notification models and configured authentication limiter before listening; graceful shutdown drains HTTP before closing Redis and MongoDB. Six real Redis acceptance tests passed, covering admission counters and queue/worker recovery; current evidence and any subsequent review limits are recorded in [workers](workers.md).
+
+| Method/path | Access/input | Result |
+| --- | --- | --- |
+| GET `/notifications` | Current user; optional `limit` 1–100 (default 25), last-ObjectId `cursor` | `{notifications,nextCursor}` with recipient-owned receipt references and read state, descending ID order |
+| POST `/notifications/:notificationId/read` | Current recipient; no body fields | `{notificationId,read:true}`; repeated marking is safe |
+| GET `/admin/jobs` | Persisted system role; optional bounded `limit`, ObjectId `cursor`, `status` | `{jobs,nextCursor}` with sanitized Mongo outbox delivery state/attempts/error codes |
+
+Job `status` is `pending`, `dispatched`, `completed` or `failed`. Unknown/query-object fields, invalid cursors/limits/status and nonempty mark-read bodies return 400 `INVALID_REQUEST`. Foreign/missing notifications return 404 `NOTIFICATION_NOT_FOUND`; ordinary job-monitor callers return 403. Notification status filters are unsupported. These routes expose neither raw queue commands nor financial mutation; receipt rows reference an existing transaction and operation. Private reasons, payload fingerprints, bearer credentials and Redis connection details are not notification/job fields. Lists use no-store. A seek cursor is pagination state, never authorization or a cross-page snapshot.
+
+With `AUTH_RATE_LIMIT_MODE=redis`, registration/login admission uses atomic IP and normalized-identity counters. Defaults are 10 attempts in 60 seconds, configurable by validated server environment. Exceeding either returns 429 `{code:"AUTH_RATE_LIMITED",message:...}` plus `Retry-After` seconds. Store failure returns 503 `AUTH_RATE_LIMIT_UNAVAILABLE` instead of disabling configured admission protection. This does not change financial request keys or bypass current persisted user checks; see [security](security.md).

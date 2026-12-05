@@ -2,7 +2,7 @@
 
 ## Context and current implementation
 
-The fictional banking simulation remains one Express/Mongoose backend and one MongoDB replica set. Customers authenticate, manage owned resources and transfer fictional integer paise. A persisted system role issues fictional funds and reads administrative diagnostics. There is no new frontend, Redis, queue, container, distributed saga or deployment in Features 4–6.
+The fictional banking simulation retains one authoritative Express/Mongoose application and MongoDB replica set. Customers authenticate, manage owned resources and transfer fictional integer paise. A persisted system role issues fictional funds and reads administrative diagnostics. Milestones 7–10 add the React frontend, isolated measurements, Redis authentication admission and background receipt delivery, and a local Compose topology. The API, relay and worker share the same data/domain ownership; separate processes do not introduce microservices or a distributed saga. No CI/CD or deployment is included.
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,27 @@ flowchart LR
   Recon --> DB
 ```
 
-History/audit and lifecycle are verified/pushed. Full compensating reversal implementation passed the staged89-test complete suite and is being published. Milestones7–10 design/plan approval is explicitly satisfied; frontend/performance/workers/container work is in progress and still requires its own actual acceptance evidence. No CI/deployment is included.
+History/audit, lifecycle and compensating reversal acceptance are recorded in their dated reports. Milestones 7–10 design/plan approval is satisfied. Frontend acceptance passed 14 unit/component tests and the latest actual Edge rerun passed 2/2 in 15.3 seconds. The integrated host backend passed 125/125 tests, including four container-configuration checks; the separate real Redis suite passed 6/6 in about 15.14 seconds. Images have actually built; complete Compose runtime/persistence acceptance is still underway. Performance measurements and subsequent runtime/review results belong in [performance](performance.md), [workers](workers.md), [Docker](docker.md) and current verification reports. Configuration checks are not container workflow tests.
+
+## Browser, background work and local topology
+
+```mermaid
+flowchart LR
+  Browser[React browser UI] -->|same-origin cookie API| Web[Static frontend / API proxy]
+  Web --> API[Express API]
+  API -->|atomic money + audit + outbox| Mongo[(MongoDB bankRs)]
+  API -->|bounded auth counters only| Redis[(Redis)]
+  Relay[Outbox relay] -->|conditional lease| Mongo
+  Relay -->|eventId only| Redis
+  Redis -->|BullMQ repeated delivery possible| Worker[Receipt worker]
+  Worker -->|unique receipt + completion transaction| Mongo
+```
+
+The browser stores no bearer token and restores current identity through `/api/auth/me`. It parses rupee input into exact integer paise, reviews writes before confirmation and retains a stable key for uncertain retries of the current intent. Pending keys are in component memory, not durable cross-reload recovery. Resource cleanup prevents stale responses replacing newer account views. See [frontend](frontend.md).
+
+Mongo remains authoritative for balances, sessions/roles, financial idempotency, journals and audit. Outbox/notification collections and indexes initialize outside the financial transaction callback; durable intent is appended after audit and before commit inside that transaction, with no external call in the callback. The relay publishes a stable event ID to `financial-notifications`; Mongo notification uniqueness and transactional completion protect repeated worker delivery. Recipient notification/system job routes are mounted and passed actual-app tests. Redis authentication limits use HMAC-derived identity/IP keys and one atomic Lua update, with explicit disabled mode or fail-closed configured Redis behavior. Startup initializes the configured limiter before listening; shutdown drains HTTP before closing Redis/Mongo. No balance cache or financial queue worker is introduced. See [worker contracts and acceptance](workers.md).
+
+The local Compose network keeps API/Mongo/Redis private behind the loopback frontend port. A one-shot replica-set initializer waits for writable-primary state. Mongo data/config and Redis AOF use retained named volumes; API/relay/worker run from one backend image with different commands. Health checks, bounded resources and restart/graceful-stop settings describe a local developer topology, not high availability or production deployment. The isolated container test profile must not use the persistent developer database. Actual build/run/persistence evidence and non-destructive launch commands belong in [Docker](docker.md).
 
 ## Compensating recovery
 

@@ -2,9 +2,9 @@
 
 ## Extended-session learning status — Milestones 4–11
 
-**Latest scope:** The user explicitly approved Features 4–6 (history/audit, lifecycle and compensating reversals) and the [combined implementation plan](docs/superpowers/plans/2026-12-05-history-lifecycle-reversals.md). Implementation is underway; acceptance/publication status belongs in the verification report. Frontend/performance/Redis/container/CI topics remain future study. No concept is marked personally mastered merely because a plan or implementation exists.
+**Latest scope:** Features 4–6 and Milestones 7–10 are explicitly approved under their existing designs/plans. The user requests completion through Docker/Compose, with CI/CD (Milestone 11) excluded. Frontend acceptance is recorded in [frontend.md](docs/frontend.md); performance, Redis and container runtime results belong in their current reports. Do not infer runtime verification from configuration or personal mastery from an implementation.
 
-The [eight-milestone design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) introduces the topics below; only its Features 4–6 scope is approved for this session. Reading or AI implementation never establishes personal mastery. Use these learning states independently: introduced; implemented in project (only after verified code exists); requires further study; requires practical revision; interview-ready only after personal verification.
+The [eight-milestone design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) introduces the topics below. Its sections 6–9 and the [Milestones 7–10 plan](docs/superpowers/plans/2026-12-05-frontend-performance-workers-containers.md) are approved. Reading or AI implementation never establishes personal mastery. Use these learning states independently: introduced; implemented in project; runtime verified (only with evidence); requires further study; requires practical revision; interview-ready only after personal verification.
 
 | Topic group | Current project/learning status | Initial mechanism to study |
 | --- | --- | --- |
@@ -12,10 +12,10 @@ The [eight-milestone design](docs/superpowers/specs/2026-12-05-banking-milestone
 | Append-only administrative audit | Approved implementation underway; requires further study | Commit an immutable audit event in the same database transaction as the business change |
 | State machines and optimistic versions | Approved implementation underway; requires further study | Allowlisted transitions + expected revision prevent stale state changes |
 | Compensation versus database rollback/refund | Approved implementation underway; requires further study | A new inverse payment preserves the committed original; pre-commit rollback creates no payment |
-| React/TypeScript, accessible forms, E2E | Introduced in design; requires practical study | A typed same-origin client consumes real APIs; backend permissions remain authoritative |
-| Throughput, latency percentiles, profiling/query plans | Introduced in design; measurements pending | Measure the same isolated workload before/after an evidence-driven change |
-| Redis, BullMQ, outbox, leases, idempotent consumers | Introduced in design; runtime/implementation pending | Durable Mongo event intent bridges publication gaps; delivery can repeat, financial effects cannot |
-| Images, containers, replica-set-aware Compose | Introduced in design; Docker unavailable locally | Build/runtime separation, health, volumes and networking need actual container verification |
+| React/TypeScript, accessible forms, E2E | Implemented; 14 unit/component and 2 actual Edge tests passed; requires personal revision | A typed same-origin client consumes real APIs; backend permissions remain authoritative |
+| Throughput, latency percentiles, profiling/query plans | Harness implemented; consult current performance report for full measurements | Measure the same isolated workload before/after an evidence-driven change |
+| Redis, BullMQ, outbox, leases, idempotent consumers | Integrated; six real Redis tests passed; reconnect review/status tracked in workers report | Durable Mongo event intent bridges publication gaps; delivery can repeat, financial effects cannot |
+| Images, containers, replica-set-aware Compose | Images actually built; complete Compose runtime/persistence acceptance in progress | Build/runtime separation, health, volumes and networking need actual container verification |
 | CI, continuous delivery, controlled release permissions | Introduced in design; workflow unimplemented | Automated test/build gates differ from package publication and deployment |
 
 Extension learning notes below explain the approved mechanisms; final implementation/test details must be checked against the actual source and dated verification report. Official starter resources are linked in the consolidated specification. The foundation topics below describe existing verified code and still require the student's own study/revision.
@@ -420,10 +420,87 @@ This guide explains concepts introduced in the backend integrity milestone. All 
 
 **Resource:** [GitHub profile contribution criteria](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference), [missing contribution troubleshooting](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions).
 
+## 23. React state, TypeScript contracts and accessible financial interfaces
+
+**Learning status:** Implemented and locally verified: 14 unit/component tests and 2 real Edge browser tests passed. Requires personal practical revision; this is not a claim of cross-browser or screen-reader certification.
+
+**Prerequisites:** JavaScript promises, HTTP/cookies, semantic HTML, CSS layout, React props/state/effects, TypeScript unions and the existing authorization/idempotency rules.
+
+**Problem and mechanism:** A banking screen must represent loading, failure, review, uncertain outcome and committed outcome explicitly. TypeScript helps express the expected shape of those states but does not validate an untrusted server response automatically. Rendering should remain pure; reads synchronize through effects with cleanup, while a confirmed payment is a user event. Associated labels, keyboard focus and live error/status announcements let users understand the same workflow without relying on color alone.
+
+**Implemented choice:** `Frontend/` uses React/TypeScript/Vite, a small router, a typed same-origin API client and current identity from `/auth/me`. HttpOnly cookies remain outside JavaScript credential storage. Backend permissions are authoritative. Forms convert rupee text lexically to integer paise; they never multiply a floating-point rupee number by 100. Transfer review precedes confirmation, and an uncertain response retains an actor/payload-bound key for explicit retry. Pending intent is component memory and does not survive navigation/reload.
+
+**Failure example and TDD:** An old account request can resolve after a newer request. Aborting transport alone is insufficient if a promise has already progressed. A failing regression reproduced old data replacing the current account; the resource hook now checks the aborted signal before applying successful data and clears old results when loading a new resource. Reproduce this test and explain why the error branch also needs cleanup.
+
+**Testing choices:** Pure money/key/API tests cover edge rules cheaply; component tests check accessible binding/resource state; actual Edge tests use the real API and disposable replica set. The browser suite intentionally loses a response after commit, retries the same key and checks the original identity and exact balances. Mocked success messages alone would not prove financial effects.
+
+**Pitfalls/trade-offs:** A hidden admin link is not authorization. A disabled button is not concurrency control. Displaying a timeout as a definite failed payment is unsafe. Browser storage of tokens expands the impact of script injection. Overusing global state creates stale copies of authoritative balances; reloading everything blindly can erase an uncertain request key. A prettier screenshot cannot establish accessibility or financial correctness.
+
+**Interview Q:** Why can an aborted fetch still require a state guard? **A:** Cancellation and promise completion can race; cleanup must prevent a result belonging to an obsolete resource from changing current state. **Q:** Does TypeScript make JSON safe? **A:** No. Runtime boundaries still validate response shapes, errors and money.
+
+**Practice:** Run `rtk npm test` and `rtk npm run test:e2e` from `Frontend`; trace session restoration, manually use keyboard-only navigation, and explain the post-commit response-loss test. See [frontend evidence](docs/frontend.md), [React effects](https://react.dev/learn/synchronizing-with-effects), [TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) and [WAI form labels](https://www.w3.org/WAI/tutorials/forms/labels/).
+
+## 24. Performance experiments, percentiles and query evidence
+
+**Learning status:** The isolated benchmark harness and its real HTTP smoke test are implemented. Consult [performance.md](docs/performance.md) and dated reports for the actual baseline/after results; this guide does not invent a speedup. Requires practical measurement and interpretation.
+
+**Prerequisites:** HTTP request lifecycles, asynchronous concurrency, MongoDB indexes/explain, transaction retries, basic statistics and the distinction between correctness and speed.
+
+**Problem and mechanism:** Throughput counts work per interval; latency measures elapsed time per request. A mean can hide a long tail, so the harness records nearest-rank p50/p95/p99, outcome/status distributions and per-route results. Failed requests remain in latency samples. Increasing clients can raise throughput, then contention or resource saturation can raise latency and errors. A fast rejection is not a successful financial commit.
+
+**Implemented choice:** `Backend/benchmark/` starts a separate owned API process and temporary replica set with fictional fixtures and runtime-only secrets. It rejects arbitrary target/URI options. The bounded mixed workload includes balance reads, populated/empty indexed history and unique one-paise transfers. Warm-up is separate; the final drain and reconciliation compare acknowledged new payments with actual committed rows and require no negative ordinary balances. Artifacts record environment/source fingerprints, dataset, CPU/RSS boundaries and actual query plans. Backend-process CPU excludes MongoDB and load-generator CPU; RSS is not total system memory.
+
+**Experiment design:** Compare identical client/duration/seed/repetition settings in a quiet window. Preserve raw before/after outcomes, not only the best p95. A source hash distinguishes an uncommitted code change from the same Git HEAD. Explain counters show examined keys/documents, returned rows and blocking sorts; index presence alone does not prove the planner used it. Instrumentation for query counts runs outside measured latency intervals.
+
+**Pitfalls/trade-offs:** Closed-loop clients wait for responses, so they can underrepresent an externally arriving overload. Short local samples, warm caches, background jobs and a shared laptop limit generalization. Tiny query savings need not produce stable p99 gains. Bundle gzip size is a transfer-size observation, not measured render time. Larger pools can increase database contention rather than fix slow queries. Do not weaken transactions, conditional balances or reconciliation to improve RPS.
+
+**Interview Q:** Can higher RPS and worse p95 both be correct? **A:** Yes; more parallel work may increase completions while individual requests wait longer. **Q:** Why count committed records after load? **A:** Responses and transport outcomes can disagree with database commits, especially after lost acknowledgements.
+
+**Practice:** Read one raw report, calculate a nearest-rank percentile by hand, inspect an actual execution plan, and explain one result without claiming production capacity. Resources: [MongoDB explain](https://www.mongodb.com/docs/manual/reference/explain-results/), [Node process CPU](https://nodejs.org/api/process.html#processcpuusagepreviousvalue), [Node HTTP](https://nodejs.org/api/http.html).
+
+## 25. Redis atomic limits, transactional outbox and BullMQ delivery
+
+**Learning status:** Integrated with the actual application: financial outbox append, model/index initialization, notification/job route mounting and limiter startup/shutdown are wired. Six real Redis tests passed in about 15.14 seconds, exercising Lua concurrency/expiry/store failure, duplicate jobs, queue-loss recovery, retry/terminal failure, the receipt-commit/queue-ack crash gap and stalled-worker replacement. Both actual-app route tests and the full 125-test host suite passed. Redis reconnect review is ongoing; consult [workers.md](docs/workers.md) and current verification reports for the final accepted boundary. Requires personal practical revision.
+
+**Prerequisites:** ACID, transaction callback retries, unique indexes, idempotency, process crashes, TTLs and asynchronous promises.
+
+**Two separate responsibilities:** Redis supports bounded authentication admission and background work coordination. It is not the financial balance authority. Authentication uses one Lua script to increment and expire both IP and normalized-identity counters atomically. HMAC-derived keys avoid putting raw email/IP strings into Redis keys. This reduces disclosure but does not make low-entropy identities anonymous if the hashing secret is compromised. The configured limiter rejects attempts over the window with 429 and `Retry-After`; Redis failure returns 503 rather than quietly disabling admission protection.
+
+**Outbox mechanism:** MongoDB cannot atomically commit an external Redis enqueue with a payment. Therefore the financial transaction also creates a durable `financial-<transactionId>` outbox event. A relay conditionally leases eligible events and publishes only `{eventId}` to `financial-notifications` with the event ID as the BullMQ job ID. It records dispatch state, bounded attempts and retry/backoff timing. If a process dies between publish and acknowledgement, delivery may repeat. Stable job IDs help queue deduplication, but retained job history is bounded and cannot be the final correctness boundary.
+
+**Idempotent consumer:** The worker reads the Mongo event, creates recipient in-app notifications under a unique `(eventId, recipient)` index, and marks completion in one Mongo transaction. A replay returns completed state rather than creating a second receipt. Worker delivery does not debit, credit or reverse money. Eligible recipients are current ordinary-account owners captured in the committing event, with duplicate owners collapsed. No password, token, private reason, database URL or financial payload belongs in a queue job. This implementation delivers in-app receipts, not email/SMS.
+
+**Recovery and alternatives:** Lease expiry permits another relay to retry abandoned work. Exponential retry/backoff avoids a tight outage loop; bounded terminal failure must be visible to operators rather than retried forever. A worker crash after receipt commit can cause a repeated job, which the Mongo boundary handles. Redis AOF supports queue persistence but does not replace the Mongo outbox. Direct after-commit enqueue loses events on a crash; sending external effects in the financial retry callback can duplicate them. An external provider would additionally require provider-side idempotency and a separately designed reconciliation workflow.
+
+**Operational choices/pitfalls:** The shared Redis store uses `noeviction`; losing queue keys under cache eviction is unacceptable. Producer retries are bounded; workers can reconnect for long-lived processing. Concurrency is bounded and shutdown drains within a deadline. Default auth limits are 10 attempts/60 seconds with explicit `redis|disabled` modes; production defaults to Redis. A limiter needs careful trusted-proxy/IP configuration before real deployment. Never flush a shared Redis database during tests or treat a queue receipt as proof of financial reconciliation.
+
+**Interview Q:** Is this exactly-once message delivery? **A:** No. Publication/processing can repeat; unique transactional receipt writes make the supported database effect idempotent. **Q:** Why have both job IDs and a Mongo unique index? **A:** Queue deduplication has retention/failure boundaries; durable database uniqueness protects repeated delivery beyond them.
+
+**Practice:** Trace crash points before/after enqueue and receipt commit; predict which data survives each crash. Reproduce real Redis outage/restart and competing-worker tests only in the owned isolated harness. Resources: [Redis Lua](https://redis.io/docs/latest/develop/programmability/eval-intro/), [Redis persistence](https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/), [BullMQ production guidance](https://docs.bullmq.io/guide/going-to-production), [BullMQ idempotent jobs](https://docs.bullmq.io/patterns/idempotent-jobs).
+
+## 26. Docker images, Compose networking, readiness and durable volumes
+
+**Learning status:** Dockerfiles/Compose topology are implemented and application images have actually built. The user verified Docker Desktop/WSL2 execution; full multi-service workflow and restart-persistence acceptance is in progress, not yet claimed complete. Actual commands/build/start/workflow/restart results belong in [docker.md](docs/docker.md) and the dated verification report. CI/CD remains excluded.
+
+**Prerequisites:** Processes, ports, DNS, Linux filesystem permissions, environment variables, MongoDB replica sets, Redis persistence and the difference between source, build artifacts and runtime data.
+
+**Mechanism and project choices:** An image contains reproducible filesystem layers and startup metadata; a container is a process instance with writable runtime state. Multi-stage frontend building keeps Node build tools out of the static Nginx runtime. The backend image runs the existing modular monolith as API, relay or worker commands; separate processes do not make these separately owned microservices. Exact lockfiles/base-image digests improve reproducibility, but still require periodic security updates and rebuilding.
+
+Compose gives services a private network with DNS names such as `mongo`, `redis` and `api`. Within a container, `localhost` means that container, not the Windows host or another service. Only the frontend publishes a loopback web port by default; its `/api` proxy preserves browser same-origin cookies. MongoDB starts with `bankRs`; a one-shot initializer waits for a writable primary without seeding users/money or rewriting existing records. A successful TCP/ping check alone does not prove transaction readiness. `depends_on` health conditions sequence startup; services still need to handle later dependency failure.
+
+Named volumes preserve Mongo data/config and Redis AOF across container recreation. Container writable layers are not a database backup. Redis `appendfsync everysec` has a different crash durability boundary from synchronous persistence; Mongo outbox intent remains independently durable. Nonroot app runtimes, read-only filesystems, bounded tmpfs/resources and graceful stop deadlines reduce accidental writable scope but do not constitute production hardening. Runtime secrets must stay outside source/build contexts and client bundles.
+
+**Verification boundary:** `docker compose config` validates rendered configuration, not functioning containers. Build success does not prove writable-primary readiness, app authorization or persistence. Acceptance must exercise frontend/API/database/Redis/relay/worker communication, real financial workflows, duplicate retries and reversal/reconciliation, then restart appropriate services and confirm synthetic sentinel state remains. The isolated test profile owns a different test project and disposable replica-set harness; never point tests at the persistent developer database.
+
+**Pitfalls/trade-offs:** A one-member replica set enables transactions but lacks redundant failover. Local unauthenticated private database/Redis services are an educational topology, not a public deployment. `down`/`stop` and `down -v` have different data consequences; deleting volumes/pruning is not part of normal launch or authorized verification. WSL2 availability and Docker CLI version do not guarantee the daemon is reachable from every execution environment. Image scans and health checks do not replace backups or application integrity tests.
+
+**Interview Q:** Why does a container restart preserve data only sometimes? **A:** Data in a retained volume survives; data confined to a discarded container layer does not. **Q:** Why not simply wait five seconds before API startup? **A:** Startup duration varies; readiness should test the required state and fail clearly within bounds.
+
+**Practice:** Draw the service/port/volume map, explain exactly where each secret and financial record lives, inspect `compose.yaml` without printing resolved secrets, and rehearse non-destructive stop/restart using the Docker runbook. Resources: [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/), [Compose networking](https://docs.docker.com/compose/how-tos/networking/), [Compose readiness](https://docs.docker.com/compose/how-tos/startup-order/), [Docker volumes](https://docs.docker.com/engine/storage/volumes/).
+
 ## Deferred study and next stages
 
-- Legacy migration needs inventory, verified backup/restore, unit conversion and separate approval; no automatic conversion is included.
-- Durable external notifications need an outbox or equivalent recovery and delivery-idempotency design.
-- Deployment abuse controls, multi-node resilience, performance and operational monitoring need their own acceptance criteria.
-- Frontend integration should build on the current backend contract after the approved history/lifecycle/reversal session is verified. Final status belongs in HANDOVER and the dated report.
-- Redis, microservices, containers, Kubernetes and fraud models remain deferred until a concrete problem and trustworthy data justify them.
+- Legacy migration still requires inventory, verified backup/restore, unit conversion and separate approval; no automatic conversion is included.
+- External email/SMS, recovery/MFA, production TLS/secret rotation/least-privilege roles, multi-node resilience and backup rehearsal require separately bounded work.
+- CI/CD (Milestone 11), hosting/deployment, Kubernetes, microservices and fraud models are outside this session. Redis and local containers now have approved concrete uses; adding more infrastructure still needs evidence.
+- Personal placement readiness requires reproducing the tests and explaining failure boundaries independently. Final project completion/publication belongs in HANDOVER and dated verification reports.

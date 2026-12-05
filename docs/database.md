@@ -12,6 +12,8 @@ All monetary examples are fictional INR values. New financial records use `forma
 | Ledger | transaction, account, type, amountPaise, currency, formatVersion | Immutable debit or credit linked to its transaction and account. |
 | Token blacklist | token, createdAt | Logout revocation with TTL housekeeping. |
 | Audit | eventKey, eventType, actor, actorRole, subjectType/subjectId, optional transaction/reason/result | Unique append-only prospective financial and administrative evidence; private reasons are never customer financial metadata. |
+| Outbox | eventId, transaction, operation, recipients, status, availableAt, leaseOwner/leaseUntil, dispatchAttempts/processingAttempts, lastErrorCode | Durable prospective notification intent and bounded delivery/recovery state; not financial authority. |
+| Notification | eventId, recipient, transaction, operation, readAt, createdAt | Recipient-owned in-app receipt, unique per event/recipient; no copied secret or private reason. |
 
 Account status is `ACTIVE`, `FROZEN` or `CLOSED`; the present API creates active ordinary accounts and does not expose arbitrary status mutation. Account kind is `ordinary` or `system`. Ordinary creation ignores caller-supplied balance, owner, kind and version values and starts at zero.
 
@@ -58,6 +60,16 @@ The service validates references; MongoDB ObjectId fields do not establish relat
 New funding/transfers add `TRANSACTION_COMMITTED` evidence inside the same session. A retry does not append another event; a failure after event insertion rolls back all effects. Events are prospective, not backfilled. Snapshot transaction detail/statements validate matching journal pairs and use exact integer aggregation. See [architecture decisions](architecture.md) and [history](history.md).
 
 Reversals add immutable operation/lineage/authorizationAudit fields. Reversal-only partial unique original-reference index prevents duplicate compensation while excluding ordinary records without reversalOf. Original transaction/journal are unchanged. Matching TRANSACTION_REVERSED system evidence commits with the inverse pair. Reconciliation reads required audit references in the same bounded snapshot and verifies lineage rather than applying ordinary source-owner authorization to this administrative exception. Missing current operator records do not rewrite history.
+
+## Durable receipt intent and delivery state
+
+`outbox.model.js` gives each new financial event a unique `financial-<transactionId>` event ID and unique transaction reference. `appendFinancialOutbox` requires an active caller session; eligible ordinary-account owners are captured/deduplicated from the participating accounts. The financial service initializes outbox/notification collections and indexes before entering its transaction callback, then appends the outbox after audit and before commit in that same session. An outbox write failure therefore aborts the new financial effect. Historical payments are not automatically backfilled. Host integration acceptance passed; six real Redis tests additionally exercise duplicate delivery, queue-loss recovery, retries and crash boundaries. See [workers](workers.md) for the exact evidence and remaining review limits.
+
+Outbox identity/transaction/operation/recipients are immutable schema fields; delivery state is intentionally mutable. States are `pending`, `dispatched`, `completed` and `failed`. Conditional lease-owner writes, lease expiration, available time and bounded dispatch attempts coordinate competing relays. The dispatch index is `(status, availableAt, leaseUntil, _id)`; chronological administrative reads also have a time/ID index. Queue publication can be repeated after a crash or delayed receipt, so Redis is not the durable uniqueness authority.
+
+`notification.model.js` has unique `(eventId, recipient)` and recipient/descending-ID read indexes. Worker delivery upserts notifications and completes the outbox event inside one snapshot/majority Mongo transaction; repeated completion is safe. `readAt` is the only exposed recipient mutation, scoped to that recipient. No debit, credit or reversal occurs in the worker. Queue jobs contain only the event ID; notification rows reference the financial identity instead of copying money, credentials or private reasons. Recipient notification and system job-monitor routes are mounted in the application and passed both actual-app route tests. See [workers](workers.md) for runtime acceptance.
+
+Redis authentication counters and BullMQ structures are nonfinancial operational state. Redis AOF plus `noeviction` supports queue retention, while Mongo outbox intent survives independently. Neither Redis restoration nor a notification receipt certifies ledger reconciliation. Compose named volumes retain Mongo data/config and Redis state across appropriate container restarts; retention is not backup/restore verification. See [Docker](docker.md).
 
 ## Legacy data and migration
 

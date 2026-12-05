@@ -1,6 +1,6 @@
 # Transaction Integrity & Fraud Intelligence Platform
 
-An educational banking simulation using fictional data only. The backend includes authentication, atomic idempotent integer-paise transfers, paired immutable ledger, reconciliation, owned history/exact statements, financial audit, secure account lifecycle and full compensating reversals. Frontend, measured performance, asynchronous work and Docker are approved and in progress through Milestone10; their verification status is recorded separately. CI/deployment remain outside this session.
+An educational banking simulation using fictional data only. It includes authentication, atomic idempotent integer-paise transfers, paired immutable ledger, reconciliation, owned history/exact statements, financial audit, secure account lifecycle, compensating reversals and an integrated React/TypeScript frontend. Controlled performance measurements and durable notification workers are implemented and verified; Docker runtime acceptance is in progress through Milestone10. CI/deployment remain outside this session.
 
 ## Run the verified tests first
 
@@ -60,4 +60,6 @@ flowchart LR
   Pair --> Recon
 ```
 
-This is fictional local functional verification, not production readiness or high availability. Shared abuse controls/notification workers and containers are being integrated; deployment TLS/secrets, backup/restore, operational database permissions and separately approved legacy migration remain future work. Milestone11/CI/deployment is excluded.
+See [measured performance](docs/performance.md) for actual before/after results and [Redis/workers](docs/workers.md) for durable financial outbox, idempotent in-app receipts, authentication limits and real Redis outage recovery. Native development disables Redis admission by default; enabling `AUTH_RATE_LIMIT_MODE=redis` requires a private `REDIS_URL`. Production defaults to configured Redis enforcement and fails closed if unavailable. Relay and notification worker processes use the same server-side Mongo/Redis environment (`rtk npm run worker:relay`, `rtk npm run worker:notifications` from Backend).
+
+This is fictional local functional verification, not production readiness or high availability. Deployment TLS/secrets, backup/restore, operational database permissions and separately approved legacy migration remain future work. Milestone11/CI/deployment is excluded.

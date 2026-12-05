@@ -21,7 +21,8 @@ function validateOptions(input = {}) {
 function childProcess() {
   const env = { ...process.env };
   for (const key of ['MONGODB_URI', 'JWT_SECRET', 'SYSTEM_ACCOUNT_ID', 'FICTIONAL_BOOTSTRAP_URI', 'FICTIONAL_ISSUER_PASSWORD']) delete env[key];
-  for (const key of Object.keys(env)) if (/^(REDIS|BULLMQ|QUEUE|RATE_LIMIT|OUTBOX_WORKER)/.test(key)) delete env[key];
+  for (const key of Object.keys(env)) if (/^(REDIS|BULLMQ|QUEUE|RATE_LIMIT|AUTH_RATE_LIMIT|OUTBOX_WORKER)/.test(key)) delete env[key];
+  env.AUTH_RATE_LIMIT_MODE='disabled';
   const child = fork(path.join(__dirname, 'server.js'), [], { env, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
   let sequence = 0;
   const pending = new Map();

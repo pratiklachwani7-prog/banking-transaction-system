@@ -1,7 +1,12 @@
 async function main() {
   require('dotenv').config();
   try {
-    await require('./src/config/startup').start();
+    const server=await require('./src/config/startup').start();
+    const app=require('./src/app');
+    const shutdown=require('./src/config/shutdown').createShutdown({server,app,
+      closeLimiter:app.locals.closeAuthRateLimit,disconnect:()=>require('mongoose').disconnect()});
+    const stop=()=>shutdown().then(()=>console.log('Banking simulation server stopped')).catch(()=>{console.error('Server shutdown failed');process.exitCode=1;});
+    process.once('SIGTERM',stop);process.once('SIGINT',stop);
     console.log('Banking simulation server is ready');
   } catch {
     // Connection errors may include credentials or hosts; never print their contents.

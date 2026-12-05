@@ -8,6 +8,14 @@ app.disable('x-powered-by');
 app.use('/api',(req,res,next)=>{res.set('Cache-Control','no-store');next();});
 app.use(express.json({ limit: '16kb' })) ;
 app.use(cookieParser()) ;
+app.get('/api/health',(req,res)=>{
+    const ready=require('mongoose').connection.readyState===1&&!app.locals.shuttingDown;
+    res.status(ready?200:503).json({status:ready?'ready':'not-ready',database:ready?'connected':'unavailable'});
+});
+app.use(['/api/auth/login','/api/auth/register'],(req,res,next)=>{
+    if(req.method==='POST'&&app.locals.authRateLimit)return app.locals.authRateLimit(req,res,next);
+    next();
+});
  
 /**
  * - Routes required 
@@ -27,6 +35,8 @@ app.use('/api/reconciliation', require('./routes/reconciliation.routes'));
 app.use('/api', require('./routes/history.routes'));
 app.use('/api/admin', require('./routes/admin.routes'));
 app.use('/api/admin/accounts', require('./routes/account-admin.routes'));
+app.use('/api/notifications',require('./routes/notification.routes'));
+app.use('/api/admin/jobs',require('./routes/job-admin.routes'));
 
 app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
@@ -35,7 +45,7 @@ app.use((error, req, res, next) => {
         'BALANCE_LIMIT', 'INSUFFICIENT_FUNDS', 'RETRY_SAME_KEY', 'FINANCIAL_INDEXES_NOT_READY',
         'INVALID_CURSOR','TRANSACTION_NOT_FOUND','HISTORY_LIMIT_EXCEEDED',
         'PROTECTED_SYSTEM_ACCOUNT','STALE_REVISION','INVALID_TRANSITION','NONZERO_BALANCE','REVISION_LIMIT',
-        'REVERSAL_NOT_ELIGIBLE','ALREADY_REVERSED']);
+        'REVERSAL_NOT_ELIGIBLE','ALREADY_REVERSED','NOTIFICATION_NOT_FOUND','OUTBOX_NOT_FOUND','OUTBOX_FAILED']);
     if (knownCodes.has(error.code) && [400, 401, 403, 404, 409, 503].includes(error.status)) {
         return res.status(error.status).json({ code: error.code, message: error.code });
     }

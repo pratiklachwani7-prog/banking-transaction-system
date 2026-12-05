@@ -52,6 +52,7 @@ function createFinancialService({ checkpoint = async () => {} } = {}) {
     if (!actor?._id) throw fail(401, 'UNAUTHORIZED');
     await requireFinancialIndexes(operation);
     await Audit.init();
+    await require('./outbox.service').initializeOutbox();
     if (operation === 'funding' || operation === 'reversal') {
       const issuer = await User.findById(actor._id).select('+systemUser');
       if (!issuer?.systemUser) throw fail(403, 'FORBIDDEN');
@@ -129,6 +130,8 @@ function createFinancialService({ checkpoint = async () => {} } = {}) {
         await recordFinancial({transaction,actorRole:author.systemUser?'system':'user',session,
           ...(operation === 'reversal' ? {reason:input.reason.trim(),auditId} : {})});
         await checkpoint('audited');
+        await require('./outbox.service').appendFinancialOutbox({transaction,session});
+        await checkpoint('outboxed');
         return { transaction: transaction.toObject(), replayed: false };
       }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, maxCommitTimeMS: 10000, timeoutMS: 60000 });
     } catch (error) {

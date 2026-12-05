@@ -9,6 +9,10 @@
     "test:integration": "node --test --test-concurrency=1 test/database.test.js test/auth.integration.test.js test/bootstrap.test.js test/transactions.test.js test/reconciliation.test.js test/audit.test.js test/history.test.js test/accounts.lifecycle.test.js test/reversals.test.js test/reversal-reconciliation.test.js",
     "check": "node scripts/check-syntax.js",
     "bootstrap:fictional": "node scripts/bootstrap-fictional.js",
+    "test:workers": "node --test --test-concurrency=1 test/outbox.test.js test/rate-limit.test.js test/notifications-api.test.js",
+    "test:redis": "node --test --test-concurrency=1 test/redis/*.test.js",
+    "worker:relay": "node src/workers/relay-main.js",
+    "worker:notifications": "node src/workers/notifications.js",
     "dev": "npx nodemon server.js",
     "start": "node server.js"
   },
@@ -18,16 +22,19 @@
   "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "bullmq": "^6.7.12",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
     "express": "^5.3.0",
+    "ioredis": "^6.1.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2",
     "nodemailer": "^10.6.3"
   },
   "devDependencies": {
     "mongodb-memory-server": "^11.4.0",
-    "supertest": "^7.3.2"
+    "supertest": "^7.3.2",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": ">=20.19.0"

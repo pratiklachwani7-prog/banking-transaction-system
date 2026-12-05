@@ -19,7 +19,8 @@ async function main(){
  if(!fs.existsSync(path.join(dist,'index.html')))throw new Error('Build the actual frontend before browser tests');
  process.env.JWT_SECRET=crypto.randomBytes(48).toString('hex');
  process.env.NODE_ENV='test';process.env.APP_ORIGIN=`http://127.0.0.1:${port}`;
- process.env.RATE_LIMIT_ENABLED='false';
+ for(const key of Object.keys(process.env))if(/^(REDIS|BULLMQ|QUEUE|AUTH_RATE_LIMIT)/.test(key))delete process.env[key];
+ process.env.AUTH_RATE_LIMIT_MODE='disabled';
  await startDatabase();
  const User=require('../../src/models/user.model'),Account=require('../../src/models/account.model');
  const api=require('../../src/app'),mongoose=require('mongoose');
