@@ -500,6 +500,12 @@ Named volumes preserve Mongo data/config and Redis AOF across container recreati
 
 ## Deferred study and next stages
 
+### Runtime debugging follow-through: readiness and service discovery
+
+Actual container testing exposed failures that static configuration did not: `mongosh --file` connects before executing a script unless `--nodb` is used; a spawned Redis process needs bounded readiness polling; a container's address can change after restart while its service name remains stable. Nginx now uses Docker's DNS resolver, a shared upstream zone and `resolve` so the private API name can be refreshed. The observed502 after restart was a stale upstream address, not ledger corruption. Readiness, reachability, job completion and financial reconciliation each prove different things. See the [dated runtime evidence](docs/verification/2026-12-06-milestones-1-10.md).
+
+Interview exercise: explain why a healthy API could still be unreachable through a healthy proxy, and how a restart/persistence acceptance test detects that gap. For local Redis tests, explain why a bounded polling loop with owned process-exit detection is stronger than a fixed sleep. Never diagnose these problems by deleting database volumes.
+
 - Legacy migration still requires inventory, verified backup/restore, unit conversion and separate approval; no automatic conversion is included.
 - External email/SMS, recovery/MFA, production TLS/secret rotation/least-privilege roles, multi-node resilience and backup rehearsal require separately bounded work.
 - CI/CD (Milestone 11), hosting/deployment, Kubernetes, microservices and fraud models are outside this session. Redis and local containers now have approved concrete uses; adding more infrastructure still needs evidence.

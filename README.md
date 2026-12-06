@@ -1,8 +1,18 @@
 # Transaction Integrity & Fraud Intelligence Platform
 
-An educational banking simulation using fictional data only. It includes authentication, atomic idempotent integer-paise transfers, paired immutable ledger, reconciliation, owned history/exact statements, financial audit, secure account lifecycle, compensating reversals and an integrated React/TypeScript frontend. Controlled performance measurements and durable notification workers are implemented and verified; Docker runtime acceptance is in progress through Milestone10. CI/deployment remain outside this session.
+An educational banking simulation using fictional data only. It includes authentication, atomic idempotent integer-paise transfers, paired immutable ledger, reconciliation, owned history/exact statements, financial audit, secure account lifecycle, compensating reversals and an integrated React/TypeScript frontend. Milestones1–10 are implemented and verified, including measured performance, durable notification workers and actual Docker Compose/browser/restart acceptance. Milestone11 CI/CD is newly approved; production deployment and Kubernetes remain outside scope.
 
 ## Run the verified tests first
+
+For the complete containerized application, follow [Docker launch/bootstrap/test commands](docs/docker.md). From the repository root in PowerShell:
+
+```powershell
+$env:JWT_SECRET = rtk proxy node -e "process.stdout.write(require('crypto').randomBytes(48).toString('hex'))"
+rtk docker compose --env-file docker/compose.env.example config --quiet
+rtk docker compose --env-file docker/compose.env.example up -d --build --wait
+```
+
+Open http://127.0.0.1:8080. Keep the generated secret private for subsequent recreates. Ordinary registration works immediately; the runbook's separate explicit empty-database issuer bootstrap enables fictional funding/admin workflows. Never reuse an existing database directory. [Consolidated actual acceptance](docs/verification/2026-12-06-milestones-1-10.md) includes127/127 backend and9/9 native Redis container tests plus the complete Compose workflow. Local test fixtures were stopped and their volumes retained.
 
 Use Node.js 20.19+ (verified with 26.13.0). Install MongoDB locally; tests use a disposable single-node replica set and never load `.env`, connect to `MONGODB_URI`, or drop an existing database.
 
@@ -62,4 +72,4 @@ flowchart LR
 
 See [measured performance](docs/performance.md) for actual before/after results and [Redis/workers](docs/workers.md) for durable financial outbox, idempotent in-app receipts, authentication limits and real Redis outage recovery. Native development disables Redis admission by default; enabling `AUTH_RATE_LIMIT_MODE=redis` requires a private `REDIS_URL`. Production defaults to configured Redis enforcement and fails closed if unavailable. Relay and notification worker processes use the same server-side Mongo/Redis environment (`rtk npm run worker:relay`, `rtk npm run worker:notifications` from Backend).
 
-This is fictional local functional verification, not production readiness or high availability. Deployment TLS/secrets, backup/restore, operational database permissions and separately approved legacy migration remain future work. Milestone11/CI/deployment is excluded.
+This is fictional local functional verification, not production readiness or high availability. Deployment TLS/secrets, backup/restore, operational database permissions and separately approved legacy migration remain future work. Milestone11 CI/CD is approved separately; no production deployment or Kubernetes is included.

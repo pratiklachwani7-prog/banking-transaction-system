@@ -17,16 +17,26 @@ async function freePort(){const server=net.createServer();await new Promise((res
 async function startNativeRedis(){
  const binary=findBinary(),directory=fs.mkdtempSync(path.join(os.tmpdir(),'banking-redis-test-')),port=await freePort();
  let child,spawnError;function launch(){child=spawn(binary,['--port',String(port),'--bind','127.0.0.1','--protected-mode','yes','--save','','--appendonly','no','--dir',directory],{stdio:['ignore','pipe','pipe'],windowsHide:true});child.on('error',error=>{spawnError=error;});child.stdout.resume();child.stderr.resume();}launch();
- const url=`redis://127.0.0.1:${port}/0`,client=createRedisConnection({url});
+ const url=`redis://127.0.0.1:${port}/0`;let client,stopped=false;
  async function stop(){
+  if(stopped)return;stopped=true;
   await closeRedis(client);
   if(child.pid&&child.exitCode===null){const exited=new Promise(resolve=>child.once('exit',resolve));child.kill('SIGTERM');let timer;await Promise.race([exited,new Promise(resolve=>{timer=setTimeout(()=>{child.kill('SIGKILL');resolve();},2000);})]);clearTimeout(timer);}
   const resolved=fs.realpathSync(directory),base=fs.realpathSync(os.tmpdir());
   if(path.dirname(resolved)!==base||!path.basename(resolved).startsWith('banking-redis-test-'))throw new Error('Refusing unexpected Redis fixture cleanup');
   fs.rmSync(resolved,{recursive:true,force:true});
  }
- async function restart({downtimeMs=2500}={}){const exited=new Promise(resolve=>child.once('exit',resolve));child.kill('SIGTERM');await exited;await delay(downtimeMs);launch();}
- try{await client.connect();if(spawnError)throw spawnError;if(await client.ping()!=='PONG')throw new Error('Redis fixture not ready');return{url,client,port,stop,restart};}
+ async function restart({downtimeMs=2500}={}){if(stopped||!child.pid||child.exitCode!==null)throw new Error('Owned Redis fixture is not running');const exited=new Promise(resolve=>child.once('exit',resolve));child.kill('SIGTERM');await exited;await delay(downtimeMs);launch();}
+ try{
+  const deadline=Date.now()+15000;
+  while(Date.now()<deadline){
+   if(spawnError||child.exitCode!==null)throw spawnError||new Error('Owned Redis process exited before readiness');
+   client=createRedisConnection({url});
+   try{await client.connect();if(await client.ping()==='PONG')return{url,client,port,stop,restart,runtime:'native'};}
+   catch{await closeRedis(client);client=undefined;await delay(100);}
+  }
+  throw new Error('Owned Redis process readiness deadline exceeded');
+ }
  catch{await stop();throw Object.assign(new Error('Owned Redis process could not start'),{code:'REDIS_RUNTIME_UNAVAILABLE'});}
 }
 async function docker(args){return run('docker',args,{windowsHide:true,timeout:120000,maxBuffer:1024*1024});}

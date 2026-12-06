@@ -1,0 +1,136 @@
+name: aster-ledger
+
+x-app-environment: &app-environment
+  NODE_ENV: development
+  PORT: "3000"
+  MONGODB_URI: mongodb://mongo:27017/banking_simulation_v2?replicaSet=bankRs
+  REDIS_URL: redis://redis:6379/0
+  REDIS_KEY_PREFIX: bank
+  JWT_SECRET: ${JWT_SECRET:?Set a private random JWT_SECRET of at least 32 bytes}
+  SYSTEM_ACCOUNT_ID: ${SYSTEM_ACCOUNT_ID:-}
+  APP_ORIGIN: ${BANK_APP_ORIGIN:-http://127.0.0.1:8080}
+  AUTH_RATE_LIMIT_MODE: ${AUTH_RATE_LIMIT_MODE:-redis}
+  AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-10}
+
+x-app-service: &app-service
+  image: aster-ledger-backend:local
+  build:
+    context: .
+    dockerfile: Backend/Dockerfile
+  environment: *app-environment
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:size=128m,uid=1000,gid=1000
+  stop_grace_period: 20s
+  mem_limit: 512m
+  pids_limit: 256
+  cpus: 2
+  networks: [bank]
+  depends_on:
+    mongo-init:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+
+services:
+  mongo:
+    image: mongo:8.0@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    command: [mongod, --replSet, bankRs, --bind_ip_all]
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+    networks: [bank]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 1536m
+    pids_limit: 256
+    cpus: 2
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "quit(db.adminCommand({ping:1}).ok===1?0:1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  mongo-init:
+    image: mongo:8.0@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    entrypoint: [mongosh, --nodb, --quiet, --file, /setup/mongo-init.js]
+    volumes:
+      - ./docker/mongo-init.js:/setup/mongo-init.js:ro
+    networks: [bank]
+    restart: "no"
+    depends_on:
+      mongo:
+        condition: service_healthy
+  redis:
+    image: redis:8-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
+    command: [redis-server, --appendonly, "yes", --appendfsync, everysec, --maxmemory, 256mb, --maxmemory-policy, noeviction]
+    volumes:
+      - redis_data:/data
+    networks: [bank]
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: 384m
+    pids_limit: 128
+    cpus: 1
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    <<: *app-service
+    command: [node, server.js]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+  relay:
+    <<: *app-service
+    command: [node, src/workers/relay-main.js]
+    healthcheck:
+      test: [CMD, node, docker/worker-health.js]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+  worker:
+    <<: *app-service
+    command: [node, src/workers/notifications.js]
+    healthcheck:
+      test: [CMD, node, docker/worker-health.js]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+  frontend:
+    image: aster-ledger-frontend:local
+    build:
+      context: .
+      dockerfile: Frontend/Dockerfile
+    ports:
+      - "127.0.0.1:${BANK_WEB_PORT:-8080}:8080"
+    networks: [bank]
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,uid=101,gid=101
+    stop_grace_period: 15s
+    mem_limit: 128m
+    pids_limit: 128
+    cpus: 1
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  bank:
+    driver: bridge
+volumes:
+  mongo_data:
+  mongo_config:
+  redis_data:

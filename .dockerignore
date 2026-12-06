@@ -1,0 +1,15 @@
+.git
+docker/compose.env
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+**/.sandbox-mongo
+**/artifacts
+**/test-results
+**/playwright-report
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+**/__pycache__
