@@ -19,7 +19,7 @@ Inspect status, branch, remote, history, synchronization and applicable branch p
 
 ## Current phase
 
-Backend integrity foundation implemented and acceptance-tested. See `HANDOVER.md` and `docs/verification/2026-12-05-integrity-foundation.md` for current test/publication evidence and the next gate. Historical audit findings describe the pre-foundation state, not present behavior.
+Milestones1–10 are implemented, acceptance-tested and published, including actual Docker Compose/browser/outage/persistence verification. Milestone11 CI/CD design and plan are explicitly approved; implementation/local acceptance passed, but the current GitHub token rejected workflow publication for missing workflow scope. See `HANDOVER.md` and `docs/verification/2026-12-06-milestones-1-11.md` for exact commit, hosted status and continuation. Do not repeat satisfied approvals or claim hosted CI/GHCR success from local checks. Milestone12/Kubernetes and production deployment remain excluded. Historical audit findings describe the pre-foundation state, not present behavior.
 
 ## Test and data boundaries
 
