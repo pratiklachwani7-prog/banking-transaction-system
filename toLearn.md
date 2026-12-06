@@ -2,7 +2,7 @@
 
 ## Extended-session learning status — Milestones 4–11
 
-**Latest scope:** Features 4–6 and Milestones 7–10 are explicitly approved under their existing designs/plans. The user requests completion through Docker/Compose, with CI/CD (Milestone 11) excluded. Frontend acceptance is recorded in [frontend.md](docs/frontend.md); performance, Redis and container runtime results belong in their current reports. Do not infer runtime verification from configuration or personal mastery from an implementation.
+**Latest scope:** Milestones1–10 are implemented/verified; the latest user explicitly approved the completed Milestone11 CI/CD design and plan. Kubernetes/Milestone12 and production deployment are excluded. Frontend acceptance is recorded in [frontend.md](docs/frontend.md); performance, Redis, Docker and CI results belong in their dated reports. Do not infer hosted/runtime verification from configuration or personal mastery from an implementation.
 
 The [eight-milestone design](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) introduces the topics below. Its sections 6–9 and the [Milestones 7–10 plan](docs/superpowers/plans/2026-12-05-frontend-performance-workers-containers.md) are approved. Reading or AI implementation never establishes personal mastery. Use these learning states independently: introduced; implemented in project; runtime verified (only with evidence); requires further study; requires practical revision; interview-ready only after personal verification.
 
@@ -498,7 +498,33 @@ Named volumes preserve Mongo data/config and Redis AOF across container recreati
 
 **Practice:** Draw the service/port/volume map, explain exactly where each secret and financial record lives, inspect `compose.yaml` without printing resolved secrets, and rehearse non-destructive stop/restart using the Docker runbook. Resources: [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/), [Compose networking](https://docs.docker.com/compose/how-tos/networking/), [Compose readiness](https://docs.docker.com/compose/how-tos/startup-order/), [Docker volumes](https://docs.docker.com/engine/storage/volumes/).
 
-## Deferred study and next stages
+## 27. CI workflows, runners and trust boundaries
+
+**Prerequisites:** Git/PRs, lockfiles, exit codes, Docker and the test pyramid. CI runs repeatable acceptance on fresh runners so changes do not depend on a developer's installed services or ignore failed commands. Workflow events schedule jobs with bounded lifetimes and explicit token permissions; passing CI is not production availability.
+
+**Project/files:** `.github/workflows/ci.yml` has frontend and platform jobs; `scripts/ci/run-platform.js` executes owned Mongo/Redis and complete Compose/browser acceptance. `Backend/eslint.config.js` checks CommonJS correctness; `Backend/test/ci-policy.test.js` verifies trust boundaries. Commands: `rtk npm run lint`, `rtk npm run check:ci` from Backend; `rtk proxy gh run list` and `rtk proxy gh run view <id>` for hosted evidence.
+
+**Internals/trade-offs:** Disposable Ubuntu runners avoid long-lived privileged self-hosted machines for untrusted PRs. Lockfile installs and full-SHA external action pins identify dependencies/code. Each nonzero gate fails its job; only controlled publication receives package-write permission. Local green, pushed source and hosted green are separate claims. `continue-on-error`, `|| true`, privileged PR events and inherited registry secrets can create unsafe false confidence.
+
+**Interview/practice:** Why can repository-admin metadata coexist with a403 on an Actions endpoint? Token scopes are separate from repository roles. Why forbid privileged PR checkout? Untrusted code can steal credentials. Deliberately fail a synthetic policy test and trace the commit-to-run identity. Resource: [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use).
+
+## 28. Dependency caches, artifacts and automated secret checks
+
+**Prerequisites:** Hashes, npm lockfiles and source/build/runtime separation. A cache reuses reconstructable downloads for speed; an artifact preserves a deliberate output of one run. Neither is a database backup. CI keys npm caches by OS/runtime/lockfile and stores frontend static output, credential-free summaries/screenshots and short-lived tested-image archives separately.
+
+**Implementation/commands:** `.github/workflows/ci.yml` selects artifact paths/retention. Traces/storage/login bodies, tokens, environment files and database dumps are excluded. `scripts/ci/scan-secrets.js` reports only file/line/rule for high-confidence key/token/credential-URL patterns; synthetic adversarial tests contain no real credential. `scripts/ci/workflow-policy.js` checks pinning, permissions, events, timeouts and failure masking. Run `rtk proxy node scripts/ci/scan-secrets.js`, `rtk proxy node scripts/ci/workflow-policy.js`, and `rtk proxy node --test Backend/test/ci-policy.test.js`.
+
+**Trade-offs/mistakes/interview:** A conservative scanner cannot prove absence of every encoded/novel secret. A real leak needs revocation, not log removal alone. Hidden-file exclusion can omit intended image archives; broad inclusion can leak Git/config data, so explicitly selected paths matter. Why checksum an artifact? It detects changed bytes; access control/provenance still identify the trusted producer. Practice comparing cache invalidation and artifact retention. Resources: [artifacts](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-what-your-workflow-does/storing-and-sharing-data-from-a-workflow), [caching](https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows).
+
+## 29. Verified container delivery and compatible rollback
+
+**Prerequisites:** Image manifests/config digests, Git identity, CI trust and schema compatibility. Continuous delivery produces verified release candidates; deployment changes a running environment. `.github/workflows/delivery.yml` manually reuses complete verification before a narrowly privileged GHCR job. `scripts/ci/publish-images.js` validates event/repository/ref/SHA, archive checksum and image revision labels, uses ephemeral token authentication through stdin, and records SHA tags/digests. No cloud deployment is included.
+
+**Mechanism:** API/relay/worker share one backend image; frontend has another. Verification archives the exact tested images; publication loads them rather than rebuilding different bytes. Full-SHA tags identify source; digest references identify content. Existing mismatched immutable tags fail; identical retries are allowed. Commands and release checklist are in [CI/CD](docs/ci-cd.md): dispatch delivery with `gh workflow run` and inspect manifests with `docker manifest inspect`, using rtk prefixes in this workspace.
+
+**Trade-offs/mistakes/interview:** Image artifacts cost storage but close the later-rebuild gap. A push is not deployment, and image rollback is not database rollback. Old code unable to read reversal/outbox records is not compatible merely because it once passed tests. Preserve volumes and require read-only reconciliation; never automatically restore/repair data. Why a short-lived GITHUB_TOKEN? It reduces long-lived credential exposure. Can one image support several services? Yes: reviewed API/relay/worker commands share an artifact. Practice tracing sourceSHA→run→archive checksum→registry digests and reviewing rollback compatibility. Resource: [container publication](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images).
+
+## Deferred study after Milestone11
 
 ### Runtime debugging follow-through: readiness and service discovery
 
@@ -508,5 +534,5 @@ Interview exercise: explain why a healthy API could still be unreachable through
 
 - Legacy migration still requires inventory, verified backup/restore, unit conversion and separate approval; no automatic conversion is included.
 - External email/SMS, recovery/MFA, production TLS/secret rotation/least-privilege roles, multi-node resilience and backup rehearsal require separately bounded work.
-- CI/CD (Milestone 11), hosting/deployment, Kubernetes, microservices and fraud models are outside this session. Redis and local containers now have approved concrete uses; adding more infrastructure still needs evidence.
+- CI/CD (Milestone11) is explicitly approved; its actual implementation/local/hosted status belongs in the dated acceptance report. Hosting/deployment, Kubernetes (Milestone12), microservices and fraud models are outside this session. Additional infrastructure still needs evidence.
 - Personal placement readiness requires reproducing the tests and explaining failure boundaries independently. Final project completion/publication belongs in HANDOVER and dated verification reports.

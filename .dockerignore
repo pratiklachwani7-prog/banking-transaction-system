@@ -1,4 +1,5 @@
 .git
+.ci-artifacts
 docker/compose.env
 **/node_modules
 **/.env

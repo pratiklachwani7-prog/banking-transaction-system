@@ -14,6 +14,8 @@ rtk docker compose --env-file docker/compose.env.example up -d --build --wait
 
 Open http://127.0.0.1:8080. Keep the generated secret private for subsequent recreates. Ordinary registration works immediately; the runbook's separate explicit empty-database issuer bootstrap enables fictional funding/admin workflows. Never reuse an existing database directory. [Consolidated actual acceptance](docs/verification/2026-12-06-milestones-1-10.md) includes127/127 backend and9/9 native Redis container tests plus the complete Compose workflow. Local test fixtures were stopped and their volumes retained.
 
+The approved [CI/CD pipeline](docs/ci-cd.md) adds frontend/backend correctness, policy/secret checks, isolated container/browser acceptance and manually gated verified-image delivery. Its [dated verification](docs/verification/2026-12-06-milestones-1-11.md) distinguishes local checks from actual hosted Actions/GHCR publication; workflow YAML alone is not completion.
+
 Use Node.js 20.19+ (verified with 26.13.0). Install MongoDB locally; tests use a disposable single-node replica set and never load `.env`, connect to `MONGODB_URI`, or drop an existing database.
 
 ```powershell
