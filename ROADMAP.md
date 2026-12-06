@@ -1,6 +1,6 @@
 # Roadmap
 
-Approvals through11 remain satisfied. Latest scope extends through12/Kubernetes and13/observability; combined completed design/plan await one approval.14/cloud/15ML and public production deployment are excluded.
+Approvals through13 are explicitly satisfied. Complete Kubernetes and observability in order without repeating gates.14/cloud/15ML and public production deployment are excluded.
 
 | Milestone | Actual status |
 | --- | --- |
@@ -15,8 +15,8 @@ Approvals through11 remain satisfied. Latest scope extends through12/Kubernetes 
 | 9: Redis and background notification queue | Complete/pushed44382cf:123 staged,9 realRedis,2 Edge; restart recovery fixed |
 | 10: Docker and Compose | Complete/pushed2fb3324:127 Linux/staged,9 LinuxRedis, actual complete Compose/Edge/outage/persistence |
 | 11: CI/CD | Pushedthrough3fadb3a; hostedrun47609376734 SUCCESS131backend/9Redis/14frontend/fullCompose. CDimplemented butactualdispatch404untilnormalreview/mergeworkflowtomain; noGHCRpublication |
-| 12: Kubernetes | Combineddesign/planprepared; awaitingapproval; discoverydone, noimplementation |
-| 13: Observability/reliability | Combineddesign/planprepared; awaitingapproval; noimplementation |
+| 12: Kubernetes | Approved, implemented and runtime verified: financial/browser/scaling/pod/PVC/rollout/cold recovery;145 staged +14 focused tests green; publication checkpoint follows |
+| 13: Observability/reliability | Approved; logger/metrics/financial/HTTP/worker modules and monitoring configurations implemented/tested in working tree. Runtime stack, dashboards, alerts/drills and publication pending |
 
 Docker Desktop Linux/WSL2 daemon now responds; the previous missing runtime blocker is resolved. Complete remaining work in dependency order and publish verified milestones. Configuration alone does not establish container acceptance.
 

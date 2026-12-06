@@ -1,5 +1,7 @@
 .git
 .ci-artifacts
+.tools
+.k8s-local
 docker/compose.env
 **/node_modules
 **/.env

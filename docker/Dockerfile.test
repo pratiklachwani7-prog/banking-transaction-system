@@ -17,7 +17,9 @@ COPY Frontend/Dockerfile /workspace/Frontend/Dockerfile
 COPY .dockerignore compose.yaml compose.test.yaml /workspace/
 COPY docker /workspace/docker
 COPY scripts/ci /workspace/scripts/ci
+COPY scripts/k8s /workspace/scripts/k8s
 COPY .github/workflows /workspace/.github/workflows
+COPY k8s /workspace/k8s
 USER mongodb
 ENV NODE_ENV=test MONGOMS_SYSTEM_BINARY=/usr/bin/mongod REDIS_TEST_BINARY=/usr/local/bin/redis-server
 ENTRYPOINT ["node", "/workspace/docker/test-entrypoint.js"]

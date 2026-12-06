@@ -1,6 +1,6 @@
 # Transaction Integrity & Fraud Intelligence Platform
 
-An educational banking simulation using fictional data only. It includes authentication, atomic idempotent integer-paise transfers, paired immutable ledger, reconciliation, owned history/exact statements, financial audit, secure account lifecycle, compensating reversals and an integrated React/TypeScript frontend. Milestones1–10 are implemented and verified, including measured performance, durable notification workers and actual Docker Compose/browser/restart acceptance. Milestone11 CI/CD is newly approved; production deployment and Kubernetes remain outside scope.
+An educational banking simulation using fictional data only. It includes authentication, atomic idempotent integer-paise transfers, paired immutable ledger, reconciliation, owned history/exact statements, financial audit, secure account lifecycle, compensating reversals and an integrated React/TypeScript frontend. Milestones1–12 are implemented and verified locally, with hosted CI passing; manual image delivery awaits normal reviewed workflow registration on main. Milestone13 observability is approved and under integration. Cloud/ML and public production deployment remain excluded.
 
 ## Run the verified tests first
 
@@ -16,7 +16,7 @@ Open http://127.0.0.1:8080. Keep the generated secret private for subsequent rec
 
 The approved [CI/CD pipeline](docs/ci-cd.md) adds frontend/backend correctness, policy/secret checks, isolated container/browser acceptance and manually gated verified-image delivery. Its [dated verification](docs/verification/2026-12-06-milestones-1-11.md) distinguishes local checks from actual hosted Actions/GHCR publication; workflow YAML alone is not completion.
 
-Use Node.js 20.19+ (verified with 26.13.0). Install MongoDB locally; tests use a disposable single-node replica set and never load `.env`, connect to `MONGODB_URI`, or drop an existing database.
+Use Node26 for the complete toolchain (host26.13.0 and container26.14.0 verified); package engine ranges are authoritative. Install MongoDB locally; tests use a disposable single-node replica set and never load `.env`, connect to `MONGODB_URI`, or drop an existing database.
 
 ```powershell
 cd Backend
@@ -41,6 +41,8 @@ Copy `Backend/.env.example` to `.env`, set a cryptographically random JWT secret
 Startup validates configuration and awaits database/index readiness before exposing port 3000. Public registration cannot grant system privileges. Public account creation always creates a zero-balance ordinary INR account. No automatic migration or repair is available; incompatible legacy records or old global idempotency indexes block financial writes.
 
 ## Local frontend
+
+The [local Kubernetes runbook](docs/kubernetes.md) covers the existing isolated kind cluster, private context, loopback frontend access and retained fixtures. [Actual Kubernetes acceptance](docs/verification/2026-12-06-kubernetes.md) includes multi-replica financial races, scaling, pod recovery,145 staged tests and the same-node cold restart. Do not repeat bootstrap or financial workflows in a completed fixture; use `scripts/k8s/verify-existing.js` for read-only certification.
 
 The React/TypeScript client is in `Frontend/`. Use Node26 (verified26.13.0; frontend toolchain supports22.13/24/26+), start the backend against your **new fictional replica-set database** as described above, and set `APP_ORIGIN=http://127.0.0.1:5173` in the private backend environment. Then:
 

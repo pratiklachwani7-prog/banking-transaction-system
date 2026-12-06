@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bank-config
+  namespace: banking-lab
+  labels:
+    app.kubernetes.io/part-of: banking-simulation
+    app.kubernetes.io/name: bank-config
+data:
+  NODE_ENV: development
+  PORT: "3000"
+  MONGODB_URI: mongodb://mongo-0.mongo:27017/banking_simulation_v2?replicaSet=bankRs
+  REDIS_URL: redis://redis:6379/0
+  REDIS_KEY_PREFIX: bank
+  AUTH_RATE_LIMIT_MODE: redis
+  AUTH_RATE_LIMIT_MAX: "10"
+  APP_ORIGIN: http://127.0.0.1:18080
+  SYSTEM_ACCOUNT_ID: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-nginx
+  namespace: banking-lab
+  labels:
+    app.kubernetes.io/part-of: banking-simulation
+    app.kubernetes.io/name: frontend-nginx
+data:
+  default.conf: |
+    server {
+        listen 8080;
+        server_name _;
+        root /usr/share/nginx/html;
+        index index.html;
+        server_tokens off;
+        client_max_body_size 16k;
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options DENY always;
+        add_header Referrer-Policy same-origin always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" always;
+        location /api/ {
+            proxy_pass http://api:3000;
+            proxy_http_version 1.1;
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header Connection "";
+            proxy_read_timeout 70s;
+            proxy_send_timeout 70s;
+            proxy_buffering off;
+        }
+        location /assets/ { try_files $uri =404; expires 1y; }
+        location / { try_files $uri $uri/ /index.html; expires -1; }
+    }

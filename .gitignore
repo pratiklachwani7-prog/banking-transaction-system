@@ -4,3 +4,5 @@ node_modules/
 !.env.example
 Backend/.sandbox-mongo/
 .ci-artifacts/
+.tools/
+.k8s-local/

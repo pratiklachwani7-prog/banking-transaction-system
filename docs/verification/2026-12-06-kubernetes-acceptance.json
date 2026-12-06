@@ -1,0 +1,155 @@
+{
+  "namespace": "banking-verification-1796533643097-c76222",
+  "startedAt": "2026-12-06T05:11:44.014Z",
+  "checks": [
+    "Retained Mongo/Redis PVCs Bound; API2/worker2 and private frontend Service ready",
+    "Real multi-replica financial/browser acceptance passed; exact counts and unique receipts verified",
+    "API/worker scaling2→3 preserved exact financial state and15 deduplicated receipts",
+    "api pod replacement recovered with new UID, healthy reconciliation and preserved balances/receipts",
+    "worker pod replacement recovered with new UID, healthy reconciliation and preserved balances/receipts",
+    "mongo pod replacement recovered with new UID, healthy reconciliation and preserved balances/receipts",
+    "redis pod replacement recovered with new UID, healthy reconciliation and preserved balances/receipts",
+    "Configuration-only rolling update and undo completed under continuous reads with zero failures; compatible image/data retained"
+  ],
+  "images": {
+    "backend": "aster-ledger-backend:m12-5a0ccebfcc2c5e4a",
+    "frontend": "aster-ledger-frontend:m12-5a0ccebfcc2c5e4a",
+    "mongo": "banking-mongo:content-9441accde1ef1963",
+    "redis": "banking-redis:content-87c61606a75b9881"
+  },
+  "sourceFingerprint": "5a0ccebfcc2c5e4aae41199b8dbcff2201fc8f42c2b691530bd202abed0d812b",
+  "volumes": [
+    {
+      "name": "data-mongo-0",
+      "uid": "ce543bae-ad95-4145-9cb8-9cb0dfdac355",
+      "volume": "pvc-ce543bae-ad95-4145-9cb8-9cb0dfdac355",
+      "phase": "Bound"
+    },
+    {
+      "name": "data-redis-0",
+      "uid": "2e2bceee-ffda-479d-b8a8-46b502154c32",
+      "volume": "pvc-2e2bceee-ffda-479d-b8a8-46b502154c32",
+      "phase": "Bound"
+    }
+  ],
+  "application": {
+    "startedAt": "2026-12-06T05:12:04.944Z",
+    "checks": [
+      "Private proxy/authentication/accounts/issuance/transfer/key replay/full reversal passed",
+      "Across API replicas:100 distinct debits10/90, competing reversal1/1 and10 identical keys with one financial effect",
+      "Owned history/exact statement/settings/freeze/unfreeze/closure,15 deduplicated receipts and healthy15-transaction/30-journal reconciliation",
+      "Actual cookie-session customer/admin browser paths, persisted balances and desktop/mobile screenshots passed; at least two API UIDs observed"
+    ],
+    "distinctDebits": {
+      "committed": 10,
+      "rejected": 90
+    },
+    "competingReversals": {
+      "committed": 1,
+      "rejected": 1
+    },
+    "sharedKey": {
+      "requests": 10,
+      "effects": 1,
+      "replayedAcknowledgements": 9
+    },
+    "reconciliation": {
+      "accounts": 4,
+      "transactions": 15,
+      "ledgerEntries": 30
+    },
+    "notificationCount": 15,
+    "balancesPaise": {
+      "a": 999,
+      "b": 9001
+    },
+    "browserVersion": "158.0.4370.61",
+    "apiInstances": [
+      "151614f2-a62d-4986-a8e9-6fbd0a78ac6f",
+      "2c3e6d29-3a25-484a-9ae7-a9a1ef79d4e8"
+    ],
+    "finishedAt": "2026-12-06T05:12:25.799Z",
+    "success": true
+  },
+  "recoveryMs": {
+    "api": 6803,
+    "worker": 7927,
+    "mongo": 7954,
+    "redis": 7882
+  },
+  "rolloutReadRequests": 258,
+  "pods": [
+    {
+      "name": "api-7fc68b7b5-h6vbw",
+      "uid": "3705f09c-0a7a-4769-9ed4-782180d807fa",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "name": "api-7fc68b7b5-hcvn7",
+      "uid": "d829ce60-99c0-4805-a005-c2517010f738",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "name": "api-7fddcd8d46-g58zk",
+      "uid": "1e9a7f87-13ae-4002-b09b-6e5de399656a",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "name": "frontend-68f6f45998-6thc7",
+      "uid": "85e511a5-200a-4b5b-a600-f799bd704cda",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "name": "mongo-0",
+      "uid": "562e4352-a71f-4452-bff1-c4dcb9fc9c81",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "name": "mongo-init-rq7vd",
+      "uid": "4e8951b5-9fd4-4abc-bc01-9d0c7f32e69f",
+      "phase": "Succeeded",
+      "ready": false,
+      "restarts": 0
+    },
+    {
+      "name": "redis-0",
+      "uid": "839e2f20-c32f-4cea-b179-2c3b0ac0a295",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "name": "relay-7874db5ffd-b2qkr",
+      "uid": "a7f6a662-8cc1-43c3-8b20-fe4685e827fa",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "name": "worker-9d859f5b7-8wsh2",
+      "uid": "43ad82f3-6c4f-4bab-9f3a-931041d99135",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    },
+    {
+      "name": "worker-9d859f5b7-kl58t",
+      "uid": "24140ed8-df51-43bf-8e02-e30e5335dc85",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    }
+  ],
+  "success": true,
+  "finishedAt": "2026-12-06T05:13:48.331Z"
+}

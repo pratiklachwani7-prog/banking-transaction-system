@@ -5,6 +5,11 @@ const cookieParser = require("cookie-parser") ;
 const app = express() ;
 
 app.disable('x-powered-by');
+app.use((req,res,next)=>{
+    const instance=process.env.BANK_INSTANCE_ID;
+    if(typeof instance==='string'&&/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(instance))res.set('X-Bank-Instance',instance);
+    next();
+});
 app.use('/api',(req,res,next)=>{res.set('Cache-Control','no-store');next();});
 app.use(express.json({ limit: '16kb' })) ;
 app.use(cookieParser()) ;

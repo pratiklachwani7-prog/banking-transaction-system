@@ -19,7 +19,7 @@ Inspect status, branch, remote, history, synchronization and applicable branch p
 
 ## Current phase
 
-Milestones1–10 are published/verified;11 hosted CI passes. Manual GHCR delivery remains blocked by default-branch registration pending normal reviewed PR2 merge. Completed combined12/Kubernetes and13/observability design and plan are explicitly approved; do not repeat these gates.12implementation/runtime acceptance exists and its latest restart recovery/regression/publication are in progress;13integration follows. See HANDOVER for owned cluster/namespace and exact evidence.14/cloud,15/ML and public production deployment remain excluded. Never merge to bypass delivery registration. Historical audit findings describe pre-foundation behavior.
+Milestones1–10 are published/verified;11 hosted CI passes, with manual GHCR delivery blocked by default-branch registration pending normal reviewed PR2 merge. Approvals through13 are satisfied.12 full runtime/cold-restart acceptance and145-test staged regression passed;13 integration/runtime acceptance follows. See HANDOVER for exact publication, owned cluster/namespace and retained fixtures. Never repeat completed financial bootstrap/workflows into occupied fixtures or merge to bypass delivery registration.14/cloud,15/ML and public production deployment remain excluded. Historical audit findings describe pre-foundation behavior.
 
 ## Test and data boundaries
 
