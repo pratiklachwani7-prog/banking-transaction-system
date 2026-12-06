@@ -1,6 +1,6 @@
 # Roadmap
 
-Design and implementation plans through Milestone11 are explicitly approved. No repeat gate remains. Latest user request extends scope toCI/CD; production deployment and12/Kubernetes are excluded.
+Approvals through11 remain satisfied. Latest scope extends through12/Kubernetes and13/observability; combined completed design/plan await one approval.14/cloud/15ML and public production deployment are excluded.
 
 | Milestone | Actual status |
 | --- | --- |
@@ -14,7 +14,9 @@ Design and implementation plans through Milestone11 are explicitly approved. No 
 | 8: Controlled performance | Complete/pushedbbb5f35;12 real baseline/after runs healthy; redundant query eliminated;99/99 staged regression |
 | 9: Redis and background notification queue | Complete/pushed44382cf:123 staged,9 realRedis,2 Edge; restart recovery fixed |
 | 10: Docker and Compose | Complete/pushed2fb3324:127 Linux/staged,9 LinuxRedis, actual complete Compose/Edge/outage/persistence |
-| 11: CI/CD | Implemented/local green:131 backend,9 Redis,14 frontend plus actual Compose/browser and policy/linter/audits. Localedff371 push rejected: PAT lacks workflow scope. Hosted runs/registry publication externally blocked; not fully complete |
+| 11: CI/CD | Pushedthrough3fadb3a; hostedrun47609376734 SUCCESS131backend/9Redis/14frontend/fullCompose. CDimplemented butactualdispatch404untilnormalreview/mergeworkflowtomain; noGHCRpublication |
+| 12: Kubernetes | Combineddesign/planprepared; awaitingapproval; discoverydone, noimplementation |
+| 13: Observability/reliability | Combineddesign/planprepared; awaitingapproval; noimplementation |
 
 Docker Desktop Linux/WSL2 daemon now responds; the previous missing runtime blocker is resolved. Complete remaining work in dependency order and publish verified milestones. Configuration alone does not establish container acceptance.
 

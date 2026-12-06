@@ -1,0 +1,57 @@
+{
+  "project": "banking-verification-1796532182964-3b1835b6",
+  "origin": "http://127.0.0.1:44187",
+  "startedAt": "2026-12-06T04:43:02.967Z",
+  "checks": [
+    "Compose configuration validated",
+    "All services started; guarded empty-database bootstrap completed",
+    "Frontend proxy, register/login, accounts, fictional issuance, transfer, key replay and reversal passed",
+    "100 distinct concurrent debits:10 committed/90 insufficient; concurrent reversal:1 committed/1 rejected; exact balances preserved",
+    "Owned Redis outage:1-paise financial commit preserved with pending durable outbox; login failed503; Redis restart recovered exactly1 receipt",
+    "Owned history, settings/freeze/unfreeze/closure,15 deduplicated durable notifications and healthy reconciliation passed",
+    "Mongo balances/15 receipts and Redis sentinel persisted across all application/database/queue service restarts; API/relay/worker graceful-stop logs verified",
+    "Actual Chromium-based browser loaded built Compose frontend, logged in with cookie session, rendered persisted accounts/balance at desktop/mobile widths without page errors",
+    "Mongo balances/receipts and Redis sentinel survived service restarts; reconciliation and logout/revocation passed"
+  ],
+  "reconciliation": {
+    "accounts": 4,
+    "transactions": 15,
+    "ledgerEntries": 30
+  },
+  "browserVersion": "159.0.8154.6",
+  "containers": [
+    {
+      "service": "api",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "frontend",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "mongo",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "relay",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "worker",
+      "state": "running",
+      "health": "healthy"
+    }
+  ],
+  "success": true,
+  "stopped": true,
+  "finishedAt": "2026-12-06T04:44:02.949Z"
+}

@@ -1,6 +1,6 @@
 # Continuous integration and controlled delivery
 
-Milestone11 design/plan were explicitly approved on2026-12-06. Implementation and local acceptance pass (131 backend,9 Redis,14 frontend plus complete Compose/browser). Actual workflow push was rejected because the current PAT lacks workflow scope, so hosted Actions/GHCR remain blocked and unverified. No production deployment or Kubernetes is configured.
+Milestone11 design/plan were explicitly approved on2026-12-06. Implementation/local acceptance pass, and actual [hosted run47609376734](https://github.com/pratiklachwani7-prog/banking-transaction-system/actions/runs/47609376734) succeeded for3fadb3a:131 backend,9 Redis,14 frontend, syntax/correctness/policy/secret/audit gates, image builds and complete Compose/Chromium acceptance. [Hosted evidence](verification/2026-12-06-hosted-ci.md) records exact results and artifact identities. Initial delivery dispatch currently returns404 because the workflow is absent from default branchmain; normal review/merge of [draftPR2](https://github.com/pratiklachwani7-prog/banking-transaction-system/pull/2) is required before registration. No GHCR publication, production deployment or Kubernetes is claimed by this CI/CD milestone.
 
 ## What runs
 
@@ -52,7 +52,7 @@ rtk proxy gh run list --repo pratiklachwani7-prog/banking-transaction-system --w
 rtk proxy docker manifest inspect ghcr.io/pratiklachwani7-prog/banking-transaction-system-backend:sha-<commit>
 ```
 
-If workflow files/dispatch/token scope are rejected, do not change security settings automatically. Record the exact failed action and endpoint, preserve the local commit, and ask the operator to push/dispatch using an appropriately authorized session or the normal GitHub UI. An unmerged branch needs normal review/PR merge into main for default-branch inclusion; no force-push or automatic merge is needed. The [dated verification](verification/2026-12-06-milestones-1-11.md) records actual hosted status, including external blockers.
+If workflow files/dispatch/token scope are rejected, do not change security settings automatically. Record the exact failed action and endpoint, preserve the local commit, and ask the operator to push/dispatch using an appropriately authorized session or the normal GitHub UI. A newly introduced workflow_dispatch workflow must first exist on default branchmain before its initial manual registration; supplying a feature ref alone does not bypass that requirement. Review/merge the workflow-bearing PR normally, then dispatch and inspect actual publication. No force-push, default-branch change or automatic merge is needed. The [hosted evidence](verification/2026-12-06-hosted-ci.md) records exact current results; the [earlier dated verification](verification/2026-12-06-milestones-1-11.md) preserves the historical blocker.
 
 ## Release and rollback procedure
 

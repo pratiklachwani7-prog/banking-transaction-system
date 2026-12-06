@@ -19,7 +19,7 @@ Inspect status, branch, remote, history, synchronization and applicable branch p
 
 ## Current phase
 
-Milestones1–10 are implemented, acceptance-tested and published, including actual Docker Compose/browser/outage/persistence verification. Milestone11 CI/CD design and plan are explicitly approved; implementation/local acceptance passed, but the current GitHub token rejected workflow publication for missing workflow scope. See `HANDOVER.md` and `docs/verification/2026-12-06-milestones-1-11.md` for exact commit, hosted status and continuation. Do not repeat satisfied approvals or claim hosted CI/GHCR success from local checks. Milestone12/Kubernetes and production deployment remain excluded. Historical audit findings describe the pre-foundation state, not present behavior.
+Milestones1–10 are published/verified;11 hosted CI now passes (run47609376734). Manual GHCR delivery is blocked by default-branch workflow registration pending normal reviewed PR2 merge, not the old push-scope failure. Latest authorized scope extends through12/Kubernetes and13/observability, whose completed combined spec/plan require the presented consolidated approval before implementation. Do not repeat satisfied11 approvals or merge to bypass delivery registration. See HANDOVER and hosted-CI evidence for exact current state.14/cloud,15/ML and public production deployment remain excluded. Historical audit findings describe pre-foundation behavior.
 
 ## Test and data boundaries
 
