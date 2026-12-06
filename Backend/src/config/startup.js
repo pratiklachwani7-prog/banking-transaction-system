@@ -27,7 +27,17 @@ async function start(options = {}) {
   app.locals.authRateLimit=limiter.middleware;
   app.locals.closeAuthRateLimit=limiter.close;
   app.locals.shuttingDown=false;
-  try{return await (options.listen || listen)(config.port);}
-  catch(error){await limiter.close();throw error;}
+  const {setActiveTelemetry,getActiveTelemetry}=require('../observability/active');
+  let telemetry;
+  try{
+    telemetry=await (options.setupTelemetry||require('../observability/api').setupApiTelemetry)({env,app,limiter,logger:options.logger});
+    app.locals.telemetry=telemetry;app.locals.telemetryMiddleware=telemetry.middleware();setActiveTelemetry(telemetry);
+    app.locals.closeTelemetry=async()=>{await telemetry.close();if(getActiveTelemetry()===telemetry)setActiveTelemetry(undefined);};
+    return await (options.listen || listen)(config.port);
+  }catch(error){
+    app.locals.telemetryMiddleware=undefined;if(getActiveTelemetry()===telemetry)setActiveTelemetry(undefined);
+    try{await telemetry?.close();}catch{/* Preserve original startup failure. */}
+    await limiter.close();throw error;
+  }
 }
 module.exports = { start, validateConfiguration };

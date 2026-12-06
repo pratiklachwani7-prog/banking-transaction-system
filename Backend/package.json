@@ -23,6 +23,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@prometheus-io/client": "0.16.1",
     "bcryptjs": "^3.0.3",
     "bullmq": "^6.7.12",
     "cookie-parser": "^1.4.7",
@@ -41,6 +42,6 @@
     "yaml": "^2.9.1"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   }
 }

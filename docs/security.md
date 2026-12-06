@@ -1,5 +1,13 @@
 # Security boundaries
 
+## Approved local observability boundary — 2026-12-06
+
+Milestones12–13 are explicitly approved; prior statements below that Kubernetes is excluded describe earlier scope. Cloud14, ML15 and public production deployment remain excluded. The current local cluster is trusted and single-node; default kind networking does not prove NetworkPolicy enforcement. Monitoring Services remain private and operator access uses loopback port-forwards.
+
+API/relay/worker metrics require an independent runtime bearer secret, checked with timing-safe comparison; no browser route, query credential, public proxy or client bundle carries that secret. Structured JSON logs use fixed allowlists and validated correlation, excluding raw requests/URLs, errors/stacks, private reasons, amounts, credentials and arbitrary metadata. Request/transaction/event identifiers appear only in permitted diagnostic logs, never metric labels. Application containers do not mount Kubernetes API tokens; the state exporter alone has narrowly namespaced read permissions. It cannot read Secrets or write financial data.
+
+Observability failure cannot change committed financial results. Both synchronous and asynchronous sinks are isolated, with a strict subprocess regression for rejected injected loggers. Configuration errors fail startup; runtime metrics bind failures are logged without disabling banking. No telemetry path repairs records, mutates money, flushes Redis or deletes retained storage. Targeted source tests and promtool checks pass; actual runtime monitoring acceptance remains pending in [the observability runbook](observability.md).
+
 This is a fictional banking simulation. Functional verification does not establish production readiness.
 
 ## Authentication and account authorization

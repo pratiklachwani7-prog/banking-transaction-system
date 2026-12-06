@@ -1,5 +1,5 @@
 // Stop accepting requests first; admitted financial transactions drain before dependencies close.
-function createShutdown({server,app,closeLimiter=async()=>{},disconnect,timeoutMs=10000}){
+function createShutdown({server,app,closeLimiter=async()=>{},closeTelemetry=async()=>{},disconnect,timeoutMs=10000}){
  let closing;
  return()=>{
   if(closing)return closing;
@@ -18,7 +18,7 @@ function createShutdown({server,app,closeLimiter=async()=>{},disconnect,timeoutM
    }finally{
     clearTimeout(timer);
     clearInterval(idleSweep);
-    try{await closeLimiter();}finally{await disconnect();}
+    try{await closeTelemetry();}finally{try{await closeLimiter();}finally{await disconnect();}}
    }
   })();
   return closing;

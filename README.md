@@ -44,6 +44,8 @@ Startup validates configuration and awaits database/index readiness before expos
 
 The [local Kubernetes runbook](docs/kubernetes.md) covers the existing isolated kind cluster, private context, loopback frontend access and retained fixtures. [Actual Kubernetes acceptance](docs/verification/2026-12-06-kubernetes.md) includes multi-replica financial races, scaling, pod recovery,145 staged tests and the same-node cold restart. Do not repeat bootstrap or financial workflows in a completed fixture; use `scripts/k8s/verify-existing.js` for read-only certification.
 
+Milestone12 is published as `e315a7cb07ca61f7327e4e61ab9d1d6f4c8dc22c` and remote matched. [Milestone13 observability](docs/observability.md) is implemented in the working tree: protected private metrics, structured privacy-safe logs, operational financial acknowledgements, bounded read-only reconciliation and queue collectors, and provisioned monitoring. Targeted application tests and [actual pinned-image promtool checks](docs/verification/2026-12-06-monitoring-tools.md) pass. Actual cluster scrapes, dashboard screenshots, alert transitions, failure recovery and final publication remain pending; monitoring is not yet certified complete.
+
 The React/TypeScript client is in `Frontend/`. Use Node26 (verified26.13.0; frontend toolchain supports22.13/24/26+), start the backend against your **new fictional replica-set database** as described above, and set `APP_ORIGIN=http://127.0.0.1:5173` in the private backend environment. Then:
 
 ```powershell

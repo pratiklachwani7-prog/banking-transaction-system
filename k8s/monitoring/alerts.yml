@@ -1,0 +1,154 @@
+{
+  "groups": [
+    {
+      "name": "banking-reliability",
+      "interval": "15s",
+      "rules": [
+        {
+          "alert": "BankAPITargetMissing",
+          "expr": "sum(up{job=\"api\"}) < 2 or absent(up{job=\"api\"})",
+          "for": "60s",
+          "labels": {
+            "severity": "critical",
+            "component": "api"
+          },
+          "annotations": {
+            "summary": "Expected API metrics targets are unavailable"
+          }
+        },
+        {
+          "alert": "BankDependencyUnavailable",
+          "expr": "min by (dependency) (bank_dependency_up{job=~\"api|relay|worker\"}) == 0",
+          "for": "60s",
+          "labels": {
+            "severity": "critical",
+            "component": "dependency"
+          },
+          "annotations": {
+            "summary": "An application database or Redis connection is unavailable"
+          }
+        },
+        {
+          "alert": "BankWorkerMissing",
+          "expr": "sum(up{job=\"worker\"}) < 2 or absent(up{job=\"worker\"})",
+          "for": "60s",
+          "labels": {
+            "severity": "warning",
+            "component": "worker"
+          },
+          "annotations": {
+            "summary": "Expected worker metrics targets are unavailable"
+          }
+        },
+        {
+          "alert": "BankRelayMissing",
+          "expr": "sum(up{job=\"relay\"}) < 1 or absent(up{job=\"relay\"})",
+          "for": "60s",
+          "labels": {
+            "severity": "warning",
+            "component": "relay"
+          },
+          "annotations": {
+            "summary": "The outbox relay metrics target is unavailable"
+          }
+        },
+        {
+          "alert": "BankOutboxDelayed",
+          "expr": "max(bank_outbox_oldest_pending_age_seconds{job=\"relay\"}) > 60",
+          "for": "60s",
+          "labels": {
+            "severity": "warning",
+            "component": "outbox"
+          },
+          "annotations": {
+            "summary": "Durable notification intent has been delayed"
+          }
+        },
+        {
+          "alert": "BankQueueFailures",
+          "expr": "max(bank_queue_jobs{job=\"relay\",state=\"failed\"}) > 0 or max(bank_outbox_events{job=\"relay\",status=\"failed\"}) > 0",
+          "for": "60s",
+          "labels": {
+            "severity": "warning",
+            "component": "queue"
+          },
+          "annotations": {
+            "summary": "A queue job or outbox event reached failed state"
+          }
+        },
+        {
+          "alert": "BankQueueGrowing",
+          "expr": "max(bank_queue_jobs{job=\"relay\",state=\"waiting\"}) > 20",
+          "for": "2m",
+          "labels": {
+            "severity": "warning",
+            "component": "queue"
+          },
+          "annotations": {
+            "summary": "Notification work is accumulating above the local threshold"
+          }
+        },
+        {
+          "alert": "BankCollectorUnavailable",
+          "expr": "min(bank_collector_success{job=\"relay\",collector=~\"outbox|queue|operations\"}) == 0",
+          "for": "60s",
+          "labels": {
+            "severity": "warning",
+            "component": "collector"
+          },
+          "annotations": {
+            "summary": "Operational collection failed; retained values may be stale"
+          }
+        },
+        {
+          "alert": "BankReconciliationUnhealthy",
+          "expr": "max(bank_reconciliation_healthy{job=\"relay\"}) == 0",
+          "for": "15s",
+          "labels": {
+            "severity": "critical",
+            "component": "financial"
+          },
+          "annotations": {
+            "summary": "Read-only reconciliation reported a financial discrepancy"
+          }
+        },
+        {
+          "alert": "BankReconciliationStale",
+          "expr": "time() - max(bank_reconciliation_last_success_timestamp_seconds{job=\"relay\"}) > 120 or max(bank_reconciliation_last_success_timestamp_seconds{job=\"relay\"}) == 0 or absent(bank_reconciliation_last_success_timestamp_seconds{job=\"relay\"})",
+          "for": "60s",
+          "labels": {
+            "severity": "warning",
+            "component": "financial"
+          },
+          "annotations": {
+            "summary": "Reconciliation is unknown or stale; healthy is not established"
+          }
+        },
+        {
+          "alert": "BankServerErrors",
+          "expr": "(sum(rate(bank_http_requests_total{status_class=\"5xx\"}[5m])) / clamp_min(sum(rate(bank_http_requests_total[5m])), 0.001) > 0.05) and (sum(rate(bank_http_requests_total[5m])) > 1)",
+          "for": "2m",
+          "labels": {
+            "severity": "warning",
+            "component": "http"
+          },
+          "annotations": {
+            "summary": "Sustained server errors exceed five percent with meaningful traffic"
+          }
+        },
+        {
+          "alert": "BankHighLatency",
+          "expr": "(histogram_quantile(0.95, sum by (le) (rate(bank_http_request_duration_seconds_bucket[5m]))) > 2) and (sum(rate(bank_http_requests_total[5m])) > 1)",
+          "for": "2m",
+          "labels": {
+            "severity": "warning",
+            "component": "http"
+          },
+          "annotations": {
+            "summary": "Sustained aggregate p95 exceeds two seconds with meaningful traffic"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -44,3 +44,12 @@ test('application acceptance refuses non-owned projects and non-loopback origins
  assert.throws(()=>validateTarget('banking-verification-test','http://example.test:18080'));
  assert.doesNotThrow(()=>validateTarget('banking-verification-test','http://127.0.0.1:18080'));
 });
+
+test('Compose restart acceptance requires structured successful lifecycle events',()=>{
+ const {assertGracefulStops}=require('../../docker/verify-workflows');
+ const rows=['api_stopped','relay_stopped','worker_stopped'].map(event=>`service-1 | ${JSON.stringify({level:'info',event})}`);
+ assert.doesNotThrow(()=>assertGracefulStops(rows.join('\n')));
+ assert.throws(()=>assertGracefulStops(['Banking simulation server stopped',...rows.slice(1)].join('\n')));
+ assert.throws(()=>assertGracefulStops([JSON.stringify({level:'error',event:'api_stopped'}),...rows.slice(1)].join('\n')));
+ assert.throws(()=>assertGracefulStops(['invalid {"event":"api_stopped"',...rows.slice(1)].join('\n')));
+});

@@ -46,7 +46,7 @@ function replay(row, fingerprint) {
   return { transaction: row, replayed: true };
 }
 // Constructor-injected checkpoint supports isolated failures; never derived from HTTP input.
-function createFinancialService({ checkpoint = async () => {} } = {}) {
+function createFinancialCore({ checkpoint = async () => {} } = {}) {
   return async function execute({ actor, operation = 'transfer', input }) {
     validate(input, operation);
     if (!actor?._id) throw fail(401, 'UNAUTHORIZED');
@@ -146,6 +146,26 @@ function createFinancialService({ checkpoint = async () => {} } = {}) {
       if (error.hasErrorLabel?.('TransientTransactionError') || error.name === 'MongoOperationTimeoutError') throw fail(503, 'RETRY_SAME_KEY');
       throw error;
     } finally { await session.endSession(); }
+  };
+}
+function createFinancialService(options={}){
+  const core=createFinancialCore(options);
+  return async command=>{
+    const {getActiveTelemetry,observeSafely}=require('../observability/active');
+    const {safeRequestId}=require('../observability/logger');
+    const operation=command?.operation===undefined?'transfer':command.operation,requestId=safeRequestId(command?.requestId);
+    const record=(outcome,transaction)=>{
+      if(!['transfer','funding','reversal'].includes(operation))return;
+      observeSafely(options.telemetry||getActiveTelemetry(),'observeFinancial',{
+        operation,outcome,requestId,...(transaction?{transactionId:String(transaction._id)}:{}),
+      });
+    };
+    try{const result=await core(command);record(result.replayed?'replayed_ack':'new_ack',result.transaction);return result;}
+    catch(error){
+      const outcome=['IDEMPOTENCY_CONFLICT','ALREADY_REVERSED'].includes(error.code)?'conflict':
+        error.code==='RETRY_SAME_KEY'?'retry':error.status>=400&&error.status<500?'rejected':'error';
+      record(outcome);throw error;
+    }
   };
 }
 module.exports = { execute: createFinancialService(), createFinancialService, MAX_AMOUNT_PAISE };

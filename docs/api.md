@@ -1,5 +1,11 @@
 # Backend API contract — version 2 fictional finances
 
+## Observability integration checkpoint — 2026-12-06
+
+API telemetry middleware generates or preserves a validated UUIDv4 `X-Request-Id` and echoes it on responses. Malformed caller correlation is replaced; it never becomes a metric label. Completion logs use only normalized route templates, method/status/duration and allowlisted correlation. The public application does not serve `/metrics` and the frontend does not proxy it.
+
+Metrics are disabled by default. Explicit `METRICS_ENABLED=true` requires a private token of at least32 bytes; `METRICS_PORT` defaults to9464 and API `METRICS_HOST` defaults to loopback. Kubernetes explicitly opts into `0.0.0.0` on the pod's private network. The separate listener accepts only authenticated `GET /metrics`; missing/wrong bearer or a query token cannot authorize it. Invalid configuration fails startup, while a runtime exporter bind failure emits a sanitized fixed event and preserves the banking listener. [Observability](observability.md) distinguishes implemented behavior from pending cluster acceptance.
+
 Base path `/api`. JSON requests are capped at 16 KiB. Use `Authorization: Bearer <token>` or the HttpOnly session cookie. Explicit authorization takes precedence; invalid explicit headers never fall back to a cookie. Production cookies require HTTPS. State-changing cookie requests enforce same-origin checks; configure `APP_ORIGIN` exactly.
 
 ## Authentication and accounts

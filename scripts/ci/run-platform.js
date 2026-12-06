@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'../..');
 async function main(){
  const sha=process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
  if(!/^[a-f0-9]{40}$/.test(sha))throw new Error('Valid source revision required');
- const env={...process.env,JWT_SECRET:'fictional-ci-config-validation-only-32bytes',BANK_DOCKER_VERIFICATION:'YES',BANK_BROWSER_CHANNEL:process.env.BANK_BROWSER_CHANNEL||(process.platform==='win32'?'msedge':'chromium')};
+ const env={...process.env,JWT_SECRET:'fictional-ci-config-validation-only-32bytes',BANK_DOCKER_VERIFICATION:'YES',BANK_PROXY_VERIFICATION:'YES',BANK_PROXY_TEST_IMAGE:'aster-ledger-frontend:local',BANK_BROWSER_CHANNEL:process.env.BANK_BROWSER_CHANNEL||(process.platform==='win32'?'msedge':'chromium')};
  const run=(file,args)=>execFileSync(file,args,{cwd:root,env,stdio:'inherit',timeout:30*60*1000});
  const project=`bank-ci-${sha.slice(0,12)}-${process.pid}`;
  const compose=['compose','--env-file','docker/compose.env.example'];
@@ -17,6 +17,7 @@ async function main(){
   run('docker',[...tests,'run','--rm','backend-tests','npm','run','check']);
   run('docker',[...tests,'run','--rm','backend-tests','npm','test']);
   run('docker',[...tests,'run','--rm','backend-tests','npm','run','test:redis']);
+  run(process.execPath,['--test','--test-concurrency=1','Backend/test/proxy/*.test.js']);
   run(process.execPath,['docker/verify-workflows.js','--skip-build']);
   const directory=path.join(root,'.ci-artifacts');fs.mkdirSync(directory,{recursive:true});
   const tar=path.join(directory,'application-images.tar'),archive=tar+'.gz';

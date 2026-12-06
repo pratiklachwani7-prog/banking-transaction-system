@@ -80,4 +80,26 @@ async function listJobs({actor,query={}}){
  const rows=await Outbox.find({...(p.status?{status:p.status}:{}),...(p.cursor?{_id:{$lt:new mongoose.Types.ObjectId(p.cursor)}}:{})}).select('_id eventId transaction operation status dispatchAttempts processingAttempts availableAt lastErrorCode createdAt completedAt').sort({_id:-1}).limit(p.limit+1).maxTimeMS(10000).lean();
  return{jobs:rows.slice(0,p.limit),nextCursor:rows.length>p.limit?String(rows[p.limit-1]._id):null};
 }
-module.exports={initializeOutbox,appendFinancialOutbox,leaseEvent,markDispatched,recordDispatchFailure,deliverEvent,recordProcessingFailure,listNotifications,markRead,listJobs};
+// Operational sampling is read-only and approximate, never a ledger certificate.
+async function collectOperationalState({queue,now=new Date(),maxTimeMS=1000}={}){
+ if(!(now instanceof Date)||!Number.isFinite(now.getTime())||!Number.isSafeInteger(maxTimeMS)||maxTimeMS<1||maxTimeMS>2000)throw new TypeError('Invalid bounded operational collection');
+ const result={outbox:null,oldestPendingAgeSeconds:null,queue:null};
+ if(mongoose.connection.readyState===1){
+  try{
+   const statuses=['pending','dispatched','completed','failed'];
+   const counts=await Promise.all(statuses.map(status=>Outbox.countDocuments({status}).maxTimeMS(maxTimeMS)));
+   const oldest=await Outbox.findOne({status:{$in:['pending','dispatched']}}).select('createdAt').sort({createdAt:1}).maxTimeMS(maxTimeMS).lean();
+   if(counts.every(n=>Number.isSafeInteger(n)&&n>=0)&&(!oldest||oldest.createdAt instanceof Date&&Number.isFinite(oldest.createdAt.getTime()))){result.outbox=Object.fromEntries(statuses.map((status,i)=>[status,counts[i]]));result.oldestPendingAgeSeconds=oldest?Math.max(0,(now.getTime()-oldest.createdAt.getTime())/1000):0;}
+  }catch{/* Missing samples remain unknown; do not overwrite previous metrics with zero. */}
+ }
+ if(typeof queue?.getJobCounts==='function'){
+  let timer;
+  try{
+   const states=['waiting','active','delayed','failed','completed','paused'];
+   const counts=await Promise.race([queue.getJobCounts(...states),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Queue collection deadline')),maxTimeMS);})]);
+   if(states.every(state=>Number.isSafeInteger(counts?.[state])&&counts[state]>=0))result.queue=Object.fromEntries(states.map(state=>[state,counts[state]]));
+  }catch{/* A disconnected queue is not an empty queue. */}finally{clearTimeout(timer);}
+ }
+ return result;
+}
+module.exports={initializeOutbox,appendFinancialOutbox,leaseEvent,markDispatched,recordDispatchFailure,deliverEvent,recordProcessingFailure,listNotifications,markRead,listJobs,collectOperationalState};

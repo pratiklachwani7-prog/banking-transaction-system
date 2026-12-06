@@ -1,5 +1,13 @@
 # Banking backend architecture and decisions
 
+## Current orchestration and observer architecture — 2026-12-06
+
+Milestone12 is verified and published as `e315a7cb07ca61f7327e4e61ab9d1d6f4c8dc22c`. The existing separately owned single-node kind namespace runs two API/two worker replicas, one relay/frontend and retained Mongo replica-set/Redis storage. [Kubernetes](kubernetes.md) describes actual acceptance and its single-node limitations. Earlier CI-only descriptions below are historical boundaries, not a current Kubernetes exclusion.
+
+Milestone13 implementation adds isolated per-process registries and private authenticated metrics listeners, privacy-safe JSON logs and finite HTTP labels. Financial acknowledgement observation occurs after the final transaction/replay outcome; it is never an external side effect inside a retryable database callback. Process counters are operational evidence, not ledger certificates. A single relay schedules bounded read-only reconciliation outside scrape callbacks with overlap prevention; stale/failed results are unknown. Only the relay exports shared outbox/queue snapshots, avoiding duplicate global counts across workers.
+
+Prometheus discovers each API/worker pod through headless role Services. Four provisioned Grafana dashboards query actual series; namespaced kube-state-metrics supplies declared Kubernetes state without financial access. Pinned-image promtool checks passed, but cluster scrape/dashboard/alert and failure recovery acceptance remain pending. [Source review](verification/2026-12-06-observability-review.md) records the strict asynchronous observer failure regression and financial verification.
+
 ## Context and current implementation
 
 The fictional banking simulation retains one authoritative Express/Mongoose application and MongoDB replica set. Customers authenticate, manage owned resources and transfer fictional integer paise. A persisted system role issues fictional funds and reads administrative diagnostics. Milestones 7–10 add the React frontend, isolated measurements, Redis authentication admission and background receipt delivery, and a local Compose topology. The API, relay and worker share the same data/domain ownership; separate processes do not introduce microservices or a distributed saga. No CI/CD or deployment is included.

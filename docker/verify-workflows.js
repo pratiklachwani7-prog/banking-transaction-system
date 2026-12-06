@@ -13,6 +13,13 @@ function validateTarget(project,origin){
  if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||!url.port||url.pathname!=='/'||url.username||url.password||url.search||url.hash)throw new Error('Loopback verification origin required');
 }
 async function freePort(){const server=net.createServer();await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));const port=server.address().port;await new Promise(resolve=>server.close(resolve));return port;}
+function assertGracefulStops(logs){
+ const records=String(logs).split(/\r?\n/).flatMap(line=>{
+  const start=line.indexOf('{');if(start<0)return[];
+  try{return[JSON.parse(line.slice(start))];}catch{return[];}
+ });
+ for(const event of ['api_stopped','relay_stopped','worker_stopped'])assert.ok(records.some(record=>record?.level==='info'&&record.event===event),`Missing successful structured ${event} event`);
+}
 async function main(){
  if(process.env.BANK_DOCKER_VERIFICATION!=='YES')throw new Error('Explicit BANK_DOCKER_VERIFICATION=YES is required');
  const project=`banking-verification-${Date.now()}-${randomBytes(4).toString('hex')}`;
@@ -89,7 +96,7 @@ async function main(){
   checkpoint('Owned history, settings/freeze/unfreeze/closure,15 deduplicated durable notifications and healthy reconciliation passed');
   const sentinel=randomUUID();compose(['exec','-T','redis','redis-cli','SET','bank:verification:sentinel',sentinel]);
   compose(['restart','api','relay','worker','mongo','redis']);compose(['up','-d','--no-build','--wait','--wait-timeout','180']);
-  const workerLogs=compose(['logs','--no-color','api','relay','worker']);assert.match(workerLogs,/"event":"relay_stopped"/);assert.match(workerLogs,/"event":"worker_stopped"/);assert.match(workerLogs,/Banking simulation server stopped/);
+  const workerLogs=compose(['logs','--no-color','api','relay','worker']);assertGracefulStops(workerLogs);
   await until(async()=>{assert.equal(await balance(a._id),999);assert.equal(await balance(b._id),9001);},'Mongo persistence');
   assert.equal(compose(['exec','-T','redis','redis-cli','GET','bank:verification:sentinel']).trim(),sentinel);
   assert.equal((await request('/api/notifications?limit=100',{token:customer})).notifications.length,15);
@@ -134,5 +141,5 @@ async function main(){
   const report=path.join(directory,`${project}.json`);writeFileSync(report,JSON.stringify(summary,null,2));console.log(`Synthetic verification report: ${report}`);
  }
 }
-module.exports={validateTarget};
+module.exports={validateTarget,assertGracefulStops};
 if(require.main===module)main().catch(error=>{console.error(`Container acceptance failed: ${error.message}`);process.exitCode=1;});
