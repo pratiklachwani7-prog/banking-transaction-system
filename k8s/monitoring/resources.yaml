@@ -1,0 +1,823 @@
+{
+  "apiVersion": "v1",
+  "kind": "ServiceAccount",
+  "metadata": {
+    "name": "prometheus",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "prometheus"
+    }
+  },
+  "automountServiceAccountToken": false
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "ServiceAccount",
+  "metadata": {
+    "name": "grafana",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "grafana"
+    }
+  },
+  "automountServiceAccountToken": false
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "ServiceAccount",
+  "metadata": {
+    "name": "kube-state-metrics",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "kube-state-metrics"
+    }
+  },
+  "automountServiceAccountToken": true
+}
+---
+{
+  "apiVersion": "rbac.authorization.k8s.io/v1",
+  "kind": "Role",
+  "metadata": {
+    "name": "monitoring-state-reader",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "monitoring-state-reader"
+    }
+  },
+  "rules": [
+    {
+      "apiGroups": [
+        ""
+      ],
+      "resources": [
+        "pods"
+      ],
+      "verbs": [
+        "get",
+        "list",
+        "watch"
+      ]
+    },
+    {
+      "apiGroups": [
+        "apps"
+      ],
+      "resources": [
+        "deployments",
+        "replicasets",
+        "statefulsets"
+      ],
+      "verbs": [
+        "get",
+        "list",
+        "watch"
+      ]
+    }
+  ]
+}
+---
+{
+  "apiVersion": "rbac.authorization.k8s.io/v1",
+  "kind": "RoleBinding",
+  "metadata": {
+    "name": "monitoring-state-reader",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "monitoring-state-reader"
+    }
+  },
+  "roleRef": {
+    "apiGroup": "rbac.authorization.k8s.io",
+    "kind": "Role",
+    "name": "monitoring-state-reader"
+  },
+  "subjects": [
+    {
+      "kind": "ServiceAccount",
+      "name": "kube-state-metrics",
+      "namespace": "banking-lab"
+    }
+  ]
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "api-metrics",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "api-metrics"
+    }
+  },
+  "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "None",
+    "publishNotReadyAddresses": true,
+    "selector": {
+      "app.kubernetes.io/name": "api"
+    },
+    "ports": [
+      {
+        "name": "metrics",
+        "port": 9464,
+        "targetPort": "metrics"
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "relay-metrics",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "relay-metrics"
+    }
+  },
+  "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "None",
+    "publishNotReadyAddresses": true,
+    "selector": {
+      "app.kubernetes.io/name": "relay"
+    },
+    "ports": [
+      {
+        "name": "metrics",
+        "port": 9464,
+        "targetPort": "metrics"
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "worker-metrics",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "worker-metrics"
+    }
+  },
+  "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "None",
+    "publishNotReadyAddresses": true,
+    "selector": {
+      "app.kubernetes.io/name": "worker"
+    },
+    "ports": [
+      {
+        "name": "metrics",
+        "port": 9464,
+        "targetPort": "metrics"
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "prometheus",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "prometheus"
+    }
+  },
+  "spec": {
+    "type": "ClusterIP",
+    "selector": {
+      "app.kubernetes.io/name": "prometheus"
+    },
+    "ports": [
+      {
+        "name": "http",
+        "port": 9090,
+        "targetPort": 9090
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "grafana",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "grafana"
+    }
+  },
+  "spec": {
+    "type": "ClusterIP",
+    "selector": {
+      "app.kubernetes.io/name": "grafana"
+    },
+    "ports": [
+      {
+        "name": "http",
+        "port": 3000,
+        "targetPort": 3000
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "kube-state-metrics",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "kube-state-metrics"
+    }
+  },
+  "spec": {
+    "type": "ClusterIP",
+    "selector": {
+      "app.kubernetes.io/name": "kube-state-metrics"
+    },
+    "ports": [
+      {
+        "name": "http",
+        "port": 8080,
+        "targetPort": 8080
+      }
+    ]
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "PersistentVolumeClaim",
+  "metadata": {
+    "name": "prometheus-data",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "prometheus-data"
+    }
+  },
+  "spec": {
+    "accessModes": [
+      "ReadWriteOnce"
+    ],
+    "storageClassName": "banking-retain",
+    "resources": {
+      "requests": {
+        "storage": "1Gi"
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "v1",
+  "kind": "PersistentVolumeClaim",
+  "metadata": {
+    "name": "grafana-data",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "grafana-data"
+    }
+  },
+  "spec": {
+    "accessModes": [
+      "ReadWriteOnce"
+    ],
+    "storageClassName": "banking-retain",
+    "resources": {
+      "requests": {
+        "storage": "256Mi"
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "prometheus",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "prometheus"
+    }
+  },
+  "spec": {
+    "replicas": 1,
+    "revisionHistoryLimit": 2,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "prometheus"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/part-of": "banking-simulation",
+          "app.kubernetes.io/name": "prometheus"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "prometheus",
+        "automountServiceAccountToken": false,
+        "terminationGracePeriodSeconds": 30,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 65534,
+          "runAsGroup": 65534,
+          "fsGroup": 65534,
+          "fsGroupChangePolicy": "OnRootMismatch",
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "containers": [
+          {
+            "name": "prometheus",
+            "image": "prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+            "imagePullPolicy": "IfNotPresent",
+            "args": [
+              "--config.file=/etc/prometheus/prometheus.yml",
+              "--storage.tsdb.path=/prometheus",
+              "--storage.tsdb.retention.time=24h",
+              "--storage.tsdb.retention.size=512MB",
+              "--web.listen-address=0.0.0.0:9090"
+            ],
+            "ports": [
+              {
+                "name": "http",
+                "containerPort": 9090
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "limits": {
+                "cpu": "500m",
+                "memory": "384Mi"
+              }
+            },
+            "startupProbe": {
+              "httpGet": {
+                "path": "/-/ready",
+                "port": "http"
+              },
+              "periodSeconds": 5,
+              "timeoutSeconds": 3,
+              "failureThreshold": 36
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/-/ready",
+                "port": "http"
+              },
+              "periodSeconds": 10,
+              "timeoutSeconds": 3
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/-/healthy",
+                "port": "http"
+              },
+              "periodSeconds": 15,
+              "timeoutSeconds": 3
+            },
+            "volumeMounts": [
+              {
+                "name": "config",
+                "mountPath": "/etc/prometheus",
+                "readOnly": true
+              },
+              {
+                "name": "token",
+                "mountPath": "/etc/prometheus/secrets",
+                "readOnly": true
+              },
+              {
+                "name": "data",
+                "mountPath": "/prometheus"
+              },
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            }
+          }
+        ],
+        "volumes": [
+          {
+            "name": "config",
+            "configMap": {
+              "name": "prometheus-config"
+            }
+          },
+          {
+            "name": "token",
+            "secret": {
+              "secretName": "bank-secrets",
+              "defaultMode": 288,
+              "items": [
+                {
+                  "key": "METRICS_TOKEN",
+                  "path": "METRICS_TOKEN"
+                }
+              ]
+            }
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "prometheus-data"
+            }
+          },
+          {
+            "name": "tmp",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "32Mi"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "grafana",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "grafana"
+    }
+  },
+  "spec": {
+    "replicas": 1,
+    "revisionHistoryLimit": 2,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "grafana"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/part-of": "banking-simulation",
+          "app.kubernetes.io/name": "grafana"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "grafana",
+        "automountServiceAccountToken": false,
+        "terminationGracePeriodSeconds": 30,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 472,
+          "runAsGroup": 472,
+          "fsGroup": 472,
+          "fsGroupChangePolicy": "OnRootMismatch",
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "containers": [
+          {
+            "name": "grafana",
+            "image": "grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101",
+            "imagePullPolicy": "IfNotPresent",
+            "env": [
+              {
+                "name": "GF_AUTH_ANONYMOUS_ENABLED",
+                "value": "false"
+              },
+              {
+                "name": "GF_SECURITY_ADMIN_USER",
+                "value": "admin"
+              },
+              {
+                "name": "GF_SECURITY_ADMIN_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "bank-secrets",
+                    "key": "GRAFANA_ADMIN_PASSWORD"
+                  }
+                }
+              },
+              {
+                "name": "GF_USERS_ALLOW_SIGN_UP",
+                "value": "false"
+              },
+              {
+                "name": "GF_ANALYTICS_REPORTING_ENABLED",
+                "value": "false"
+              },
+              {
+                "name": "GF_ANALYTICS_CHECK_FOR_UPDATES",
+                "value": "false"
+              },
+              {
+                "name": "GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES",
+                "value": "false"
+              },
+              {
+                "name": "GF_LOG_MODE",
+                "value": "console"
+              },
+              {
+                "name": "GF_LOG_LEVEL",
+                "value": "warn"
+              }
+            ],
+            "ports": [
+              {
+                "name": "http",
+                "containerPort": 3000
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "limits": {
+                "cpu": "500m",
+                "memory": "384Mi"
+              }
+            },
+            "startupProbe": {
+              "httpGet": {
+                "path": "/api/health",
+                "port": "http"
+              },
+              "periodSeconds": 5,
+              "timeoutSeconds": 3,
+              "failureThreshold": 36
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/api/health",
+                "port": "http"
+              },
+              "periodSeconds": 10,
+              "timeoutSeconds": 3
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/api/health",
+                "port": "http"
+              },
+              "periodSeconds": 15,
+              "timeoutSeconds": 3
+            },
+            "volumeMounts": [
+              {
+                "name": "provisioning",
+                "mountPath": "/etc/grafana/provisioning/datasources/datasources.yml",
+                "subPath": "datasources.yml",
+                "readOnly": true
+              },
+              {
+                "name": "provisioning",
+                "mountPath": "/etc/grafana/provisioning/dashboards/dashboards.yml",
+                "subPath": "dashboards.yml",
+                "readOnly": true
+              },
+              {
+                "name": "dashboards",
+                "mountPath": "/var/lib/grafana/dashboards",
+                "readOnly": true
+              },
+              {
+                "name": "data",
+                "mountPath": "/var/lib/grafana"
+              },
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            }
+          }
+        ],
+        "volumes": [
+          {
+            "name": "provisioning",
+            "configMap": {
+              "name": "grafana-provisioning"
+            }
+          },
+          {
+            "name": "dashboards",
+            "configMap": {
+              "name": "grafana-dashboards"
+            }
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "grafana-data"
+            }
+          },
+          {
+            "name": "tmp",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "64Mi"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+---
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "kube-state-metrics",
+    "namespace": "banking-lab",
+    "labels": {
+      "app.kubernetes.io/part-of": "banking-simulation",
+      "app.kubernetes.io/name": "kube-state-metrics"
+    }
+  },
+  "spec": {
+    "replicas": 1,
+    "revisionHistoryLimit": 2,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "selector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "kube-state-metrics"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/part-of": "banking-simulation",
+          "app.kubernetes.io/name": "kube-state-metrics"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "kube-state-metrics",
+        "automountServiceAccountToken": true,
+        "terminationGracePeriodSeconds": 30,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 65534,
+          "runAsGroup": 65534,
+          "fsGroup": 65534,
+          "fsGroupChangePolicy": "OnRootMismatch",
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "containers": [
+          {
+            "name": "kube-state-metrics",
+            "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b",
+            "imagePullPolicy": "IfNotPresent",
+            "args": [
+              "--namespaces=$(POD_NAMESPACE)",
+              "--resources=pods,deployments,replicasets,statefulsets",
+              "--metric-allowlist=kube_pod_status_ready,kube_pod_container_status_restarts_total,kube_pod_container_resource_requests,kube_pod_container_resource_limits,kube_deployment_spec_replicas,kube_deployment_status_replicas_available,kube_statefulset_status_replicas_ready,kube_statefulset_replicas,kube_replicaset_status_ready_replicas",
+              "--port=8080",
+              "--telemetry-port=8081"
+            ],
+            "env": [
+              {
+                "name": "POD_NAMESPACE",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.namespace"
+                  }
+                }
+              },
+              {
+                "name": "GOMEMLIMIT",
+                "value": "80MiB"
+              }
+            ],
+            "ports": [
+              {
+                "name": "http-metrics",
+                "containerPort": 8080
+              },
+              {
+                "name": "telemetry",
+                "containerPort": 8081
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "25m",
+                "memory": "32Mi"
+              },
+              "limits": {
+                "cpu": "250m",
+                "memory": "96Mi"
+              }
+            },
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/readyz",
+                "port": "telemetry"
+              },
+              "periodSeconds": 10,
+              "timeoutSeconds": 3
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/livez",
+                "port": "http-metrics"
+              },
+              "periodSeconds": 15,
+              "timeoutSeconds": 3
+            },
+            "volumeMounts": [
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            }
+          }
+        ],
+        "volumes": [
+          {
+            "name": "tmp",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "16Mi"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

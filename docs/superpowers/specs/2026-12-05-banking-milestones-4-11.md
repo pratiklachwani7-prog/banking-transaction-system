@@ -1,6 +1,10 @@
 # Banking evolution: Milestones 4–11
 
-**Date:** 2026-12-05 (Asia/Kolkata). **Status:** Proposed completed design specification; awaiting user approval. No new milestone implementation or implementation plan is approved by this document alone.
+**Date:** 2026-12-05 (Asia/Kolkata). **Status:** Sections 1–5 and the combined implementation plan explicitly approved by the user 2026-12-05; implementation in progress. All design/plan gates for Features 4–6 are satisfied. Sections 6–10 remain future proposals outside current implementation scope.
+
+**Latest continuation scope:** finish all outstanding work through Milestone10. Features4–6 approvals remain satisfied. Existing sections6–9 (Milestones7–10) and [one combined plan](../plans/2026-12-05-frontend-performance-workers-containers.md) are ready for consolidated approval, still proposed until that approval arrives. Milestone11/CI and later phases are explicitly excluded. Earlier narrower scope notes below are historical; no completed approval is repeated and backend implementation continues independently while the new review is pending.
+
+**Approval received:** user selected “Approve Milestones7–10 design +plan” on2026-12-05. All design/plan gates for4–10 are satisfied; earlier pending-scope paragraphs are historical. Continue to10 without requesting these approvals again. Actual Docker execution still needs a functioning runtime; OS-administrator/restart/paid changes and11/CI remain excluded.
 
 **Current-session scope amendment:** The latest request narrows active implementation to Features 4, 5 and 6 only. Sections 1–5 and the shared financial/verification safeguards are the design submitted for current approval. Sections 6–10 (frontend, performance, Redis, containers and CI) remain future proposals and must not be implemented in this session. Initial administrative scope includes audit/history reads and account-by-ID management; broad customer-directory interfaces are deferred. Reuse this specification rather than creating a duplicate three-feature design. The latest request explicitly asks for specifications and plans for all three features together, so [the combined implementation plan](../plans/2026-12-05-history-lifecycle-reversals.md) is drafted for one joint approval before any production change.
 

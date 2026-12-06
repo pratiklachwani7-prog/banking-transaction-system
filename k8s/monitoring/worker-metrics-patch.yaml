@@ -1,0 +1,48 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "worker",
+    "namespace": "banking-lab"
+  },
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "worker",
+            "env": [
+              {
+                "name": "METRICS_ENABLED",
+                "value": "true"
+              },
+              {
+                "name": "METRICS_HOST",
+                "value": "0.0.0.0"
+              },
+              {
+                "name": "METRICS_PORT",
+                "value": "9464"
+              },
+              {
+                "name": "METRICS_TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "bank-secrets",
+                    "key": "METRICS_TOKEN"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "name": "metrics",
+                "containerPort": 9464
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

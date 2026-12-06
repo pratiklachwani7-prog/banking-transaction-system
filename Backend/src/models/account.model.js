@@ -7,6 +7,8 @@ const schema = new mongoose.Schema({
   formatVersion: { type: Number, enum: [2], required: true, immutable: true },
   kind: { type: String, enum: ['ordinary', 'system'], required: true, immutable: true },
   balancePaise: { type: Number, required: true, validate: Number.isSafeInteger },
+  revision: { type: Number, min: 0, validate: Number.isSafeInteger },
+  nickname: { type: String, maxlength: 80 },
 }, { timestamps: true, strict: 'throw' });
 schema.index({ user: 1, status: 1 });
 schema.pre('validate', function () {

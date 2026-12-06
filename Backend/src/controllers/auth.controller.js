@@ -53,4 +53,9 @@ async function userLogOutController(req, res) {
   res.clearCookie('token', options);
   return res.status(200).json({ message: 'User logged out successfully' });
 }
-module.exports = { userRegisterController, userLoginController, userLogOutController };
+async function currentSessionController(req,res) {
+  const user=await users.findById(req.user._id).select('+systemUser').lean();
+  if(!user)return res.status(401).json({message:'Invalid session'});
+  return res.set('Cache-Control','no-store').json({user:{_id:user._id,name:user.name,email:user.email,systemUser:!!user.systemUser}});
+}
+module.exports = { userRegisterController, userLoginController, userLogOutController, currentSessionController };

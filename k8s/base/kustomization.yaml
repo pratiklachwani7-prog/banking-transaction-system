@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: banking-lab
+resources:
+  - namespace.yaml
+  - service-accounts.yaml
+  - storage.yaml
+  - config.yaml
+  - services.yaml
+  - data.yaml
+  - applications.yaml
+  - frontend.yaml
+  - initialization.yaml
+configMapGenerator:
+  - name: mongo-init-script
+    files:
+      - mongo-init.js
+  - name: mongo-dns-script
+    files:
+      - mongo-dns.js
+generatorOptions:
+  labels:
+    app.kubernetes.io/part-of: banking-simulation

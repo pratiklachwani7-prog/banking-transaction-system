@@ -1,50 +1,23 @@
 # Roadmap
 
-## Completed backend foundation — 2026-12-05
+Approvals through13 are explicitly satisfied. Complete Kubernetes and observability in order without repeating gates.14/cloud/15ML and public production deployment are excluded.
 
-- Secure registration/login, strict bearer/cookie sessions, bounded JWTs, revocation, repeatable logout, owner-scoped accounts and persisted system-role authorization.
-- Isolated replica-set integration harness, startup/index readiness checks, fictional issuer bootstrap, executable unit/integration/syntax commands and dependency advisory remediation.
-- Integer-paise transfers and fictional issuance using conditional balances, MongoDB atomic transactions, scoped idempotency, paired immutable ledger entries, rollback and concurrency verification.
-- System-only read-only financial reconciliation with snapshot consistency, structured integrity findings, exact totals and explicit scan limits.
-- API/database/security/setup/learning documentation. Fresh suite: **43/43 tests**, no skips; syntax **31 files**; full and production dependency audits **0 vulnerabilities**.
+| Milestone | Actual status |
+| --- | --- |
+| 1: Authentication/authorization | Implemented and foundation regression verified |
+| 2: Atomic idempotent integer-paise ledger | Implemented, concurrent financial integrity verified |
+| 3: Reconciliation | Implemented, read-only snapshot/corruption regression verified |
+| 4: Owned history and immutable audit | Complete;57/57 staged suite; pushed0e65690 |
+| 5: Secure account lifecycle | Complete;74/74 staged suite; pushed4cea083 |
+| 6: Compensating reversals | Complete;89/89 staged suite; pushed1978d14 |
+| 7: React/TypeScript frontend | Complete/pushed1b622c9:95 backend,14 frontend,2 actual Edge E2E |
+| 8: Controlled performance | Complete/pushedbbb5f35;12 real baseline/after runs healthy; redundant query eliminated;99/99 staged regression |
+| 9: Redis and background notification queue | Complete/pushed44382cf:123 staged,9 realRedis,2 Edge; restart recovery fixed |
+| 10: Docker and Compose | Complete/pushed2fb3324:127 Linux/staged,9 LinuxRedis, actual complete Compose/Edge/outage/persistence |
+| 11: CI/CD | Pushedthrough3fadb3a; hostedrun47609376734 SUCCESS131backend/9Redis/14frontend/fullCompose. CDimplemented butactualdispatch404untilnormalreview/mergeworkflowtomain; noGHCRpublication |
+| 12: Kubernetes | Complete/pushed `e315a7cb07ca61f7327e4e61ab9d1d6f4c8dc22c`, remote matched: financial/browser/scaling/pod/PVC/rollout/cold recovery;145 staged +14 focused tests green |
+| 13: Observability/reliability | Approved; logger/metrics/financial/HTTP/worker modules and monitoring configurations implemented/tested in working tree; actual pinned-image promtool config/rules/five rule scenarios pass. Runtime scrapes, dashboards, alert/failure drills, final regression and publication pending |
 
-Commit/push evidence is maintained in `HANDOVER.md` and the dated verification report. These are backend capabilities; no frontend or production deployment is complete.
+Docker Desktop Linux/WSL2 daemon now responds; the previous missing runtime blocker is resolved. Complete remaining work in dependency order and publish verified milestones. Configuration alone does not establish container acceptance.
 
-## Current session: three backend features
-
-The latest request activates Features 4–6 only. Reuse the [existing design, sections 1–5](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) and [completed combined plan](docs/superpowers/plans/2026-12-05-history-lifecycle-reversals.md) for one required approval. All three are **proposed, not yet implemented; 0/3 complete**.
-
-| Feature | Current gate | Next functional work after joint approval |
-| --- | --- | --- |
-| 4: Transaction history/audit | Design + plan approval pending | Failing owned-history, cursor/filter, safe-detail and atomic audit tests |
-| 5: Account lifecycle | Same joint approval; depends on audit | State/permission/revision/race tests and atomic audited commands |
-| 6: Compensating reversals | Same joint approval; depends on history/lifecycle | Full reversal, duplicate-key/original races, immutable lineage and reconciliation tests |
-
-Latest baseline is again **43/43**, syntax **31 files**, full/production audits **0 vulnerabilities**. These verify the existing foundation and do not count as new features. Implementation continues through all three after joint approval. No frontend/Redis/queue/Docker/CI/cloud/ML work is active in this session.
-
-## Earlier eight-milestone roadmap — future scope
-
-The user has authorized the following scope while explicitly preserving the completed-specification and implementation-plan gates. A [consolidated eight-milestone specification](docs/superpowers/specs/2026-12-05-banking-milestones-4-11.md) is ready for one approval review. No new milestone is implemented or counted complete yet.
-
-| Milestone | Capability | Current status |
-| --- | --- | --- |
-| 4 | Owned transaction history, summaries/statements and audit timeline | Proposed; specification approval pending |
-| 5 | Audited account lifecycle and settings | Proposed; depends on audit foundation |
-| 6 | Full compensating ordinary-transfer reversals | Proposed; depends on lifecycle/audit/history |
-| 7 | Integrated React/TypeScript customer and administrative frontend | Proposed; no frontend created yet |
-| 8 | Isolated baseline/load measurement and evidenced optimization | Proposed; no new benchmark measurements yet |
-| 9 | Redis abuse limits, transactional outbox and one background queue | Proposed; real Redis verification requires runtime availability |
-| 10 | Replica-set-aware Docker/Compose development environment | Proposed; local Docker currently unavailable |
-| 11 | GitHub Actions CI and controlled continuous delivery | Proposed; workflow execution/publication permissions unverified |
-
-Earlier checkpoint: **0/8 new milestones complete**. The latest request replaces the immediate execution scope with Features 4–6 above and their single joint approval. Milestones 7–11 remain future proposals; do not implement supporting infrastructure prematurely. See `HANDOVER.md` for the current continuation point.
-
-## Deferred operational and long-term work
-
-- Legacy unit/index inventory, verified backups/restoration and separately approved migration; never automatic conversion.
-- TLS/secrets, login/registration rate limiting, abuse controls, database least privilege, monitoring and recovery rehearsal before an Internet-facing deployment.
-- Retention policy and incremental/background reconciliation beyond the educational scan cap. The notification outbox is now proposed in Milestone 9; it is not yet implemented.
-- Multi-node failover, performance/load targets and deployment evidence.
-- Fraud intelligence only after trustworthy transaction data and evaluation criteria. Kubernetes, multiple backend replicas/load balancing/autoscaling, Prometheus/Grafana/central logs/tracing, cloud/IaC and fraud-model evaluation/deployment/MLOps follow successful current milestone verification. Redis and Docker are now explicitly scoped above; microservices and paid infrastructure remain unjustified/unapproved.
-
-No target dates, production-readiness or availability claims are set.
+Later separately approved work includes deployment TLS/secret operations, backup/restore, database roles, multi-node resilience, operational monitoring and evaluated fraud models. Legacy migration requires inventory, verified backup, disposable rehearsal and separate approval. Never automatically convert old money, drop indexes, repair reconciliation findings or delete persistent volumes.

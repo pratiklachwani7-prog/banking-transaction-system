@@ -1,0 +1,183 @@
+{
+  "rule_files": [
+    "alerts.yml"
+  ],
+  "evaluation_interval": "15s",
+  "tests": [
+    {
+      "name": "unavailable API remains pending then fires and recovers",
+      "interval": "15s",
+      "input_series": [
+        {
+          "series": "up{job=\"api\",instance=\"one\"}",
+          "values": "0x6 1x10"
+        },
+        {
+          "series": "up{job=\"api\",instance=\"two\"}",
+          "values": "0x6 1x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30s",
+          "alertname": "BankAPITargetMissing",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "60s",
+          "alertname": "BankAPITargetMissing",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "critical",
+                "component": "api"
+              },
+              "exp_annotations": {
+                "summary": "Expected API metrics targets are unavailable"
+              }
+            }
+          ]
+        },
+        {
+          "eval_time": "3m",
+          "alertname": "BankAPITargetMissing",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "business rejections are not server failures",
+      "interval": "15s",
+      "input_series": [
+        {
+          "series": "bank_http_requests_total{status_class=\"4xx\",role=\"api\",route=\"/api/transactions\",method=\"POST\"}",
+          "values": "0+120x40"
+        },
+        {
+          "series": "bank_http_requests_total{status_class=\"5xx\",role=\"api\",route=\"/api/transactions\",method=\"POST\"}",
+          "values": "0x40"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "8m",
+          "alertname": "BankServerErrors",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "name": "sustained server failures with traffic fire",
+      "interval": "15s",
+      "input_series": [
+        {
+          "series": "bank_http_requests_total{status_class=\"2xx\",role=\"api\",route=\"/api/transactions\",method=\"POST\"}",
+          "values": "0+90x40"
+        },
+        {
+          "series": "bank_http_requests_total{status_class=\"5xx\",role=\"api\",route=\"/api/transactions\",method=\"POST\"}",
+          "values": "0+30x40"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "8m",
+          "alertname": "BankServerErrors",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning",
+                "component": "http"
+              },
+              "exp_annotations": {
+                "summary": "Sustained server errors exceed five percent with meaningful traffic"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "discrepancy and delayed durable event alert without changing data",
+      "interval": "15s",
+      "input_series": [
+        {
+          "series": "bank_reconciliation_healthy{job=\"relay\",role=\"relay\"}",
+          "values": "0x20"
+        },
+        {
+          "series": "bank_outbox_oldest_pending_age_seconds{job=\"relay\",role=\"relay\"}",
+          "values": "90x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30s",
+          "alertname": "BankReconciliationUnhealthy",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "critical",
+                "component": "financial"
+              },
+              "exp_annotations": {
+                "summary": "Read-only reconciliation reported a financial discrepancy"
+              }
+            }
+          ]
+        },
+        {
+          "eval_time": "60s",
+          "alertname": "BankOutboxDelayed",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning",
+                "component": "outbox"
+              },
+              "exp_annotations": {
+                "summary": "Durable notification intent has been delayed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unknown reconciliation never becomes healthy",
+      "interval": "15s",
+      "input_series": [
+        {
+          "series": "bank_reconciliation_healthy{job=\"relay\",role=\"relay\"}",
+          "values": "-1x20"
+        },
+        {
+          "series": "bank_reconciliation_last_success_timestamp_seconds{job=\"relay\",role=\"relay\"}",
+          "values": "0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "30s",
+          "alertname": "BankReconciliationUnhealthy",
+          "exp_alerts": []
+        },
+        {
+          "eval_time": "60s",
+          "alertname": "BankReconciliationStale",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning",
+                "component": "financial"
+              },
+              "exp_annotations": {
+                "summary": "Reconciliation is unknown or stale; healthy is not established"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

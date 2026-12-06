@@ -1,0 +1,216 @@
+{
+  "namespace": "banking-verification-1796533643097-c76222",
+  "containerId": "3af8af071954d8dd2ae4aecca57f44bc918756cd0972afaa95f6368f016937dc",
+  "before": {
+    "nodeUid": "50d45b66-d497-477c-baef-312339c8b94f",
+    "pvcs": [
+      {
+        "name": "data-mongo-0",
+        "uid": "ce543bae-ad95-4145-9cb8-9cb0dfdac355",
+        "volume": "pvc-ce543bae-ad95-4145-9cb8-9cb0dfdac355"
+      },
+      {
+        "name": "data-redis-0",
+        "uid": "2e2bceee-ffda-479d-b8a8-46b502154c32",
+        "volume": "pvc-2e2bceee-ffda-479d-b8a8-46b502154c32"
+      }
+    ],
+    "pods": [
+      {
+        "name": "api-7fc68b7b5-h6vbw",
+        "uid": "3705f09c-0a7a-4769-9ed4-782180d807fa",
+        "ip": "10.244.0.12",
+        "ready": true,
+        "restarts": 1
+      },
+      {
+        "name": "api-7fc68b7b5-hcvn7",
+        "uid": "d829ce60-99c0-4805-a005-c2517010f738",
+        "ip": "10.244.0.10",
+        "ready": true,
+        "restarts": 1
+      },
+      {
+        "name": "frontend-68f6f45998-6thc7",
+        "uid": "85e511a5-200a-4b5b-a600-f799bd704cda",
+        "ip": "10.244.0.5",
+        "ready": true,
+        "restarts": 1
+      },
+      {
+        "name": "mongo-0",
+        "uid": "d8fdaf2c-2a77-4197-971c-d10fed393e6f",
+        "ip": "10.244.0.16",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "name": "redis-0",
+        "uid": "839e2f20-c32f-4cea-b179-2c3b0ac0a295",
+        "ip": "10.244.0.7",
+        "ready": true,
+        "restarts": 1
+      },
+      {
+        "name": "relay-7874db5ffd-b2qkr",
+        "uid": "a7f6a662-8cc1-43c3-8b20-fe4685e827fa",
+        "ip": "10.244.0.11",
+        "ready": true,
+        "restarts": 1
+      },
+      {
+        "name": "worker-9d859f5b7-8wsh2",
+        "uid": "43ad82f3-6c4f-4bab-9f3a-931041d99135",
+        "ip": "10.244.0.3",
+        "ready": true,
+        "restarts": 1
+      },
+      {
+        "name": "worker-9d859f5b7-kl58t",
+        "uid": "24140ed8-df51-43bf-8e02-e30e5335dc85",
+        "ip": "10.244.0.9",
+        "ready": true,
+        "restarts": 1
+      }
+    ]
+  },
+  "startedAt": "2026-12-06T09:42:34.586Z",
+  "after": {
+    "nodeUid": "50d45b66-d497-477c-baef-312339c8b94f",
+    "pvcs": [
+      {
+        "name": "data-mongo-0",
+        "uid": "ce543bae-ad95-4145-9cb8-9cb0dfdac355",
+        "volume": "pvc-ce543bae-ad95-4145-9cb8-9cb0dfdac355"
+      },
+      {
+        "name": "data-redis-0",
+        "uid": "2e2bceee-ffda-479d-b8a8-46b502154c32",
+        "volume": "pvc-2e2bceee-ffda-479d-b8a8-46b502154c32"
+      }
+    ],
+    "pods": [
+      {
+        "name": "api-7fc68b7b5-h6vbw",
+        "uid": "3705f09c-0a7a-4769-9ed4-782180d807fa",
+        "ip": "10.244.0.7",
+        "ready": true,
+        "restarts": 2
+      },
+      {
+        "name": "api-7fc68b7b5-hcvn7",
+        "uid": "d829ce60-99c0-4805-a005-c2517010f738",
+        "ip": "10.244.0.10",
+        "ready": true,
+        "restarts": 2
+      },
+      {
+        "name": "frontend-68f6f45998-6thc7",
+        "uid": "85e511a5-200a-4b5b-a600-f799bd704cda",
+        "ip": "10.244.0.8",
+        "ready": true,
+        "restarts": 2
+      },
+      {
+        "name": "mongo-0",
+        "uid": "d8fdaf2c-2a77-4197-971c-d10fed393e6f",
+        "ip": "10.244.0.6",
+        "ready": true,
+        "restarts": 1
+      },
+      {
+        "name": "redis-0",
+        "uid": "839e2f20-c32f-4cea-b179-2c3b0ac0a295",
+        "ip": "10.244.0.5",
+        "ready": true,
+        "restarts": 2
+      },
+      {
+        "name": "relay-7874db5ffd-b2qkr",
+        "uid": "a7f6a662-8cc1-43c3-8b20-fe4685e827fa",
+        "ip": "10.244.0.12",
+        "ready": true,
+        "restarts": 2
+      },
+      {
+        "name": "worker-9d859f5b7-8wsh2",
+        "uid": "43ad82f3-6c4f-4bab-9f3a-931041d99135",
+        "ip": "10.244.0.11",
+        "ready": true,
+        "restarts": 2
+      },
+      {
+        "name": "worker-9d859f5b7-kl58t",
+        "uid": "24140ed8-df51-43bf-8e02-e30e5335dc85",
+        "ip": "10.244.0.9",
+        "ready": true,
+        "restarts": 2
+      }
+    ]
+  },
+  "guard": {
+    "exitCode": 0,
+    "startedAt": "2026-12-06T09:44:37Z",
+    "finishedAt": "2026-12-06T09:45:46Z",
+    "log": "Owned Mongo self-DNS is ready"
+  },
+  "primary": true,
+  "financial": {
+    "namespace": "banking-verification-1796533643097-c76222",
+    "checkedAt": "2026-12-06T09:46:25.873Z",
+    "balancesPaise": {
+      "a": 999,
+      "b": 9001
+    },
+    "reconciliation": {
+      "healthy": true,
+      "counts": {
+        "accounts": 4,
+        "transactions": 15,
+        "ledgerEntries": 30
+      }
+    },
+    "receiptCount": 15,
+    "uniqueEventCount": 15,
+    "deployments": [
+      {
+        "name": "api",
+        "desired": 2,
+        "ready": 2
+      },
+      {
+        "name": "frontend",
+        "desired": 1,
+        "ready": 1
+      },
+      {
+        "name": "relay",
+        "desired": 1,
+        "ready": 1
+      },
+      {
+        "name": "worker",
+        "desired": 2,
+        "ready": 2
+      }
+    ],
+    "pvcs": [
+      {
+        "name": "data-mongo-0",
+        "uid": "ce543bae-ad95-4145-9cb8-9cb0dfdac355",
+        "volume": "pvc-ce543bae-ad95-4145-9cb8-9cb0dfdac355",
+        "phase": "Bound"
+      },
+      {
+        "name": "data-redis-0",
+        "uid": "2e2bceee-ffda-479d-b8a8-46b502154c32",
+        "volume": "pvc-2e2bceee-ffda-479d-b8a8-46b502154c32",
+        "phase": "Bound"
+      }
+    ]
+  },
+  "recoveryMs": 231287,
+  "stableObservationMs": 45000,
+  "finishedAt": "2026-12-06T09:47:14.335Z",
+  "success": true
+}

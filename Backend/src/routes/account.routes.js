@@ -25,3 +25,6 @@ router.get("/" , authMiddleware.authMiddleware , accountController.getUserAccoun
  */
 
 router.get("/balance/:accountId",authMiddleware.authMiddleware , accountController.getAccountBalanceController) ;
+router.get('/:accountId', authMiddleware.authMiddleware, accountController.getAccountDetailsController);
+router.patch('/:accountId/settings', authMiddleware.authMiddleware, accountController.updateSettingsController);
+router.post('/:accountId/close', authMiddleware.authMiddleware, accountController.closeAccountController);

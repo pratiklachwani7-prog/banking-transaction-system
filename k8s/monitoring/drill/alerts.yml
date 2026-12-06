@@ -1,0 +1,58 @@
+{
+  "groups": [
+    {
+      "name": "banking-reliability-drill",
+      "interval": "1s",
+      "rules": [
+        {
+          "alert": "BankDependencyUnavailableDrill",
+          "expr": "min by (dependency) (bank_dependency_up{job=~\"api|relay|worker\"}) == 0",
+          "for": "5s",
+          "labels": {
+            "severity": "critical",
+            "component": "dependency"
+          },
+          "annotations": {
+            "summary": "An application database or Redis connection is unavailable"
+          }
+        },
+        {
+          "alert": "BankWorkerMissingDrill",
+          "expr": "sum(up{job=\"worker\"}) < 2 or absent(up{job=\"worker\"})",
+          "for": "5s",
+          "labels": {
+            "severity": "warning",
+            "component": "worker"
+          },
+          "annotations": {
+            "summary": "Expected worker metrics targets are unavailable"
+          }
+        },
+        {
+          "alert": "BankOutboxDelayedDrill",
+          "expr": "max(bank_outbox_oldest_pending_age_seconds{job=\"relay\"}) > 5",
+          "for": "5s",
+          "labels": {
+            "severity": "warning",
+            "component": "outbox"
+          },
+          "annotations": {
+            "summary": "Durable notification intent has been delayed"
+          }
+        },
+        {
+          "alert": "BankReconciliationUnhealthyDrill",
+          "expr": "max(bank_reconciliation_healthy{job=\"relay\"}) == 0",
+          "for": "5s",
+          "labels": {
+            "severity": "critical",
+            "component": "financial"
+          },
+          "annotations": {
+            "summary": "Read-only reconciliation reported a financial discrepancy"
+          }
+        }
+      ]
+    }
+  ]
+}

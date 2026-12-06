@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: banking
+    orgId: 1
+    folder: Banking engineering
+    type: file
+    disableDeletion: true
+    editable: false
+    updateIntervalSeconds: 15
+    options:
+      path: /var/lib/grafana/dashboards

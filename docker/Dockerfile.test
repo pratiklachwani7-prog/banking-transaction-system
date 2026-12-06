@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1
+# All database tests launch their own temporary local processes, never Compose data.
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS node
+FROM redis:8-bookworm@sha256:b5f8ef9acac81e0c2fde20f83f69e9c7dc6491f9a8e21c1f7e2cad20605edfa3 AS redis
+FROM mongo:8.0@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 libjemalloc2 && rm -rf /var/lib/apt/lists/*
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
+COPY --from=redis /usr/local/bin/redis-server /usr/local/bin/redis-server
+WORKDIR /workspace/Backend
+COPY Backend/package.json Backend/package-lock.json ./
+RUN npm ci --ignore-scripts && npm cache clean --force && chown mongodb:mongodb /workspace/Backend
+COPY --chown=mongodb:mongodb Backend/ ./
+COPY Frontend/Dockerfile /workspace/Frontend/Dockerfile
+COPY .dockerignore compose.yaml compose.test.yaml /workspace/
+COPY docker /workspace/docker
+COPY scripts/ci /workspace/scripts/ci
+COPY scripts/k8s /workspace/scripts/k8s
+COPY .github/workflows /workspace/.github/workflows
+COPY k8s /workspace/k8s
+USER mongodb
+ENV NODE_ENV=test MONGOMS_SYSTEM_BINARY=/usr/bin/mongod REDIS_TEST_BINARY=/usr/local/bin/redis-server
+ENTRYPOINT ["node", "/workspace/docker/test-entrypoint.js"]
+CMD ["npm", "test"]

@@ -1,0 +1,2 @@
+const globals=require('globals');
+module.exports=[{files:['src/**/*.js','scripts/**/*.js','server.js'],languageOptions:{ecmaVersion:'latest',sourceType:'commonjs',globals:globals.node},rules:{'no-undef':'error','no-unreachable':'error','no-dupe-args':'error','no-dupe-keys':'error','no-unsafe-finally':'error','no-async-promise-executor':'error','constructor-super':'error','valid-typeof':'error'}}];

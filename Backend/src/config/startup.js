@@ -8,7 +8,7 @@ function validateConfiguration(env) {
   return { port };
 }
 async function initializeModels() {
-  const models = ['user', 'account', 'transaction', 'ledger', 'backlist'].map(name => require(`../models/${name}.model`));
+  const models = ['user', 'account', 'transaction', 'ledger', 'backlist', 'audit','outbox','notification'].map(name => require(`../models/${name}.model`));
   await Promise.all(models.map(model => model.init()));
 }
 function listen(port) {
@@ -22,6 +22,22 @@ async function start(options = {}) {
   const config = validateConfiguration(env);
   await (options.connect || require('./db'))(env.MONGODB_URI);
   await (options.initializeModels || initializeModels)();
-  return (options.listen || listen)(config.port);
+  const limiter=await (options.setupAuthRateLimit||require('../services/auth-rate-limit.service').setupAuthRateLimit)(env);
+  const app=options.app||require('../app');
+  app.locals.authRateLimit=limiter.middleware;
+  app.locals.closeAuthRateLimit=limiter.close;
+  app.locals.shuttingDown=false;
+  const {setActiveTelemetry,getActiveTelemetry}=require('../observability/active');
+  let telemetry;
+  try{
+    telemetry=await (options.setupTelemetry||require('../observability/api').setupApiTelemetry)({env,app,limiter,logger:options.logger});
+    app.locals.telemetry=telemetry;app.locals.telemetryMiddleware=telemetry.middleware();setActiveTelemetry(telemetry);
+    app.locals.closeTelemetry=async()=>{await telemetry.close();if(getActiveTelemetry()===telemetry)setActiveTelemetry(undefined);};
+    return await (options.listen || listen)(config.port);
+  }catch(error){
+    app.locals.telemetryMiddleware=undefined;if(getActiveTelemetry()===telemetry)setActiveTelemetry(undefined);
+    try{await telemetry?.close();}catch{/* Preserve original startup failure. */}
+    await limiter.close();throw error;
+  }
 }
 module.exports = { start, validateConfiguration };

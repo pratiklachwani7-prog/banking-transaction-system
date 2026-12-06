@@ -1,0 +1,16 @@
+name: aster-ledger-tests
+services:
+  backend-tests:
+    image: aster-ledger-tests:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.test
+    environment:
+      NODE_ENV: test
+      MONGOMS_SYSTEM_BINARY: /usr/bin/mongod
+      REDIS_TEST_BINARY: /usr/local/bin/redis-server
+    init: true
+    mem_limit: 2048m
+    pids_limit: 512
+    cpus: 3
+    command: [npm, test]
