@@ -1,6 +1,6 @@
 # Continuous integration and controlled delivery
 
-Milestone11 design/plan were explicitly approved on2026-12-06. Workflow implementation and local acceptance are in progress; hosted Actions/GHCR results must be checked separately. No production deployment or Kubernetes is configured.
+Milestone11 design/plan were explicitly approved on2026-12-06. Implementation and local acceptance pass (131 backend,9 Redis,14 frontend plus complete Compose/browser). Actual workflow push was rejected because the current PAT lacks workflow scope, so hosted Actions/GHCR remain blocked and unverified. No production deployment or Kubernetes is configured.
 
 ## What runs
 

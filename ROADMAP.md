@@ -14,7 +14,7 @@ Design and implementation plans through Milestone11 are explicitly approved. No 
 | 8: Controlled performance | Complete/pushedbbb5f35;12 real baseline/after runs healthy; redundant query eliminated;99/99 staged regression |
 | 9: Redis and background notification queue | Complete/pushed44382cf:123 staged,9 realRedis,2 Edge; restart recovery fixed |
 | 10: Docker and Compose | Complete/pushed2fb3324:127 Linux/staged,9 LinuxRedis, actual complete Compose/Edge/outage/persistence |
-| 11: CI/CD | Approved design/plane108131; implemented, local policy/lint/frontend checks green; full platform runner and actual hosted publication/execution verification in progress |
+| 11: CI/CD | Implemented/local green:131 backend,9 Redis,14 frontend plus actual Compose/browser and policy/linter/audits. Localedff371 push rejected: PAT lacks workflow scope. Hosted runs/registry publication externally blocked; not fully complete |
 
 Docker Desktop Linux/WSL2 daemon now responds; the previous missing runtime blocker is resolved. Complete remaining work in dependency order and publish verified milestones. Configuration alone does not establish container acceptance.
 
