@@ -1,6 +1,6 @@
 # Handover — 2026-12-05
 
-All design/plan approvals through11 remain satisfied. Latest user scope extends through12/Kubernetes and13/observability; completed combined design/plan are prepared and one consolidated approval is pending. Continue independent11 work while waiting; no12/13 production implementation before that gate.14/cloud,15/ML and public production deployment are excluded. Never delete/migrate/repair existing database records or persistent volumes automatically.
+All approvals through13 are explicitly satisfied: the user selected Approve Milestones12–13 design +plan and reaffirmed them in the latest continuation. No repeat gate remains.14/cloud,15/ML and public production deployment are excluded. Never delete/migrate/repair existing database records or persistent volumes automatically.
 
 ## Verified publication
 
@@ -15,13 +15,14 @@ All design/plan approvals through11 remain satisfied. Latest user scope extends 
 | 9: Redis/outbox/workers | Pushed44382cfa2fcf42f8474ab067f8c141da6ecab4b3, remote matched.123/123 staged in106,604.9256ms;2/2 Edge;9/9 realRedis in15,148.0499ms |
 | 10: Docker/Compose | Pushed2fb332441b28b6684dfb50817282d4a00489ec34, remote matched.127 Linux/staged,9 LinuxRedis and complete actual Compose/Edge/outage/restart/persistence pass |
 | 11: CI/CD | Push blocker resolved;3fadb3a remote matched. Actual hosted run47609376734 SUCCESS:131 backend,9 Redis,14 frontend, full Compose/Chromium/outage/restart and artifacts. DraftPR2 open/unmerged. Delivery actual404: workflow absent on defaultmain; normal reviewed merge required before initial dispatch. No GHCR publication claimed |
-| 12–13 | Completed combined spec/plan prepared under2026-12-06-kubernetes-observability.md; awaiting one consolidated user approval. No implementation yet |
+| 12: Kubernetes | Core/source implemented, uncommitted; actual full financial/browser/scaling/pod/PVC/rolling acceptance report saved withsuccess true. After4h/fullruntime restart, Mongo hitselfDNS-before-CoreDNS race andwasREMOVED despiteunchangedrs.conf/PVCs; ownedrestartandboundedstartupDNSguardbeingverifiedbeforepublication. Stagedfullregressionpending |
+| 13: Observability | Purelogger+7tests green, uncommitted. Metricscore/monitoringconfiguration preparation underway; not integrated/applied/runtimeverified yet |
 
 ## Environment and continuation
 
-Docker Desktop Linux daemon responds (29.10.1,12CPU,7.667GiBcap). DesktopK8sdisabled, no contexts; kubectl1.36.1/Kustomize5.8.1 present; standalonekind absent. At discovery Cfree10.31GiB/hostfreeRAM2.46GiB. Proposedonekindnode withprivatekubeconfig, noglobalsettings/admin/restarts; monitorresources, preserve35stoppedcontainers/25volumes anddonotprune. Corethenmonitoringstaged, noheavyComposeparallel.
+Actualkind0.33.0 clusterbanking-lab/node1.36.4 exists, private.git/kubernetes/kubeconfig/contextkind-banking-lab; globalDesktopK8sstilldisabled/globalcontextsunchanged. Namespacebanking-verification-1796533643097-c76222, privatefictionalcredentialstate.git/kubernetes/fixtures/<namespace>.json NEVERprint/commit. Docker29/12CPU/7.667GiB. Userfreedspace: latestC~9.6GiB/E~516GiB; earlier1.83GiBblockerresolved. Keep3GiBfloor/resourceguards; noheavyComposealongsidecluster orpruning.
 
-Exact continuation: publish current hosted-CI evidence docs/proposed12–13design, preserve independent11verification. Wait for already-presented combined12–13approval, then follow matchingplan: user-localchecksum-verifiedkind0.33.0/node1.36.4digest, retainedPV/storage, actualfinancialmulti-replicaverification, thenprotectedmetrics/Prometheus/Grafana/failuredrills. Do notrepeat11approvals. CD requiresoperatornormalreview/mergePR2 before initialworkflow_dispatch registration; do notmerge/bypassreview/changebranchpolicy. All synthetic Composefixtures stopped, persistentvolumes retained. Never down-v/prune/cluster/PVCdelete.
+Exact continuation: DO NOTrecreatecluster/namespace/financialfixture. Inspect .git/kubernetes/verification/<namespace>/report.json (success,15tx/30journal/15receipts,258rolloutreads0fail,API/worker/Mongo/Redispodreplacement6.8–8.0s,unchangedRetainPVCUIDs). ResumeagentfixesactualMongoDNSstartup race withoutreconfiguration/datawrites; waitcurrenthealthyprimary+reconciliation, fullstagedregression andpublish12. Thenintegrateapproved13metrics/logging andmonitoring/failuredrills. Cachedruntimeimagesm12-5a0ccebfcc2c5e4a alreadyloaded; don'trepeatinitialbootstrap/workflowsagainstoccupiedDB. CD stilldefaultmainregistrationblocked pendingnormalreview/mergePR2, noGHCRpublication. No14/15. Never down-v/prune/cluster/PVCdelete.
 
 Frontend screenshots under ignored artifacts were inspected. Cookie sessions use no browser bearer-token storage; pending intent is memory-only. Tests never load.env and own fixtures. Current new files are hostedCIevidence and proposed12–13docs; priorCIcodeiscommitted/pushed. Ignored.ci-artifacts holds local image archives, not registry publication.
 

@@ -1,6 +1,6 @@
 # Combined implementation plan: Milestones12–13
 
-Date:2026-12-06. **Status: proposed, awaiting one consolidated approval with [completed design](../specs/2026-12-06-kubernetes-observability.md).** User explicitly requests preparing both together; no production12/13 implementation starts before approval.11 continues independently under existing approval.
+Date:2026-12-06. **Status: explicitly approved together with [completed design](../specs/2026-12-06-kubernetes-observability.md).** No repeat gate remains; implement in the established dependency order.11 continues independently under existing approval.
 
 1. Preserve clean/pending Git work and actual published11 refs. Inspect hosted Actions until conclusion, fix genuine failures and verify actual artifacts. Demonstrate manual delivery's default-branch requirement; create normal draft PR where supported, but never merge/change protections to activate dispatch. Record exact hosted/registry status and preserve all prior acceptance.
 2. Recheck Docker/CPU/free memory/disk, existing contexts/containers/volumes and current official kind release/node digest. After approval acquire only a user-local checksum-verified kind executable, ignored from Git/build context. Use one owned cluster and private kubeconfig; existing kubectl/Kustomize, no Helm/Minikube/Desktop global settings. Enforce resource guards; no cleanup of old data/cache or OS changes.

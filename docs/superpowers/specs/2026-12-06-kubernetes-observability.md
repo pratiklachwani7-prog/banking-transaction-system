@@ -1,6 +1,6 @@
 # Milestones12–13: local orchestration and observable reliability
 
-Date:2026-12-06. **Status: proposed; one consolidated completed-design/plan approval required.** Latest user request authorizes scope through13, explicitly asks preparation together and preserves AGENTS.md approval gates. Milestone11 remains approved independently. No14/cloud deployment,15/ML, paid infrastructure, OS/admin settings changes or unreviewed merge.
+Date:2026-12-06. **Status: explicitly approved together with the combined plan (Approve Milestones12–13 design +plan).** No repeat gate remains. Milestone11 approval remains satisfied independently. No14/cloud deployment,15/ML, paid infrastructure, OS/admin settings changes or unreviewed merge.
 
 ## Evidence and decisions
 
